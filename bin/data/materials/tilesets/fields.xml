@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Fields">
+		<items>
+			<item fromid="1423" toid="1425"/>
+			<item fromid="1487" toid="1508"/>
+			<item fromid="7465" toid="7473"/>
+			<item fromid="10986" toid="10988"/>
+			<item fromid="11098" toid="11099"/>
+		</items>
+	</tileset>
+</materials>

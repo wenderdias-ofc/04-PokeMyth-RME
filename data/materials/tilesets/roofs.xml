@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Roofs">
+		<terrain_and_raw>
+			<item fromid="920" toid="923"/>
+			<item fromid="925" toid="964"/>
+			<item fromid="3348" toid="3360"/>
+			<item id="5045"/>
+			<item fromid="5047" toid="5054"/>
+			<item fromid="6160" toid="6172"/>
+			<item fromid="6562" toid="6565"/>
+			<item id="9093"/>
+			<item id="9095"/>
+			<item id="9097"/>
+			<item fromid="9099" toid="9106"/>
+			<item id="9134"/>
+			<item fromid="9417" toid="9418"/>
+			<item fromid="9535" toid="9560"/>
+			<item fromid="9759" toid="9766"/>
+			<item fromid="10325" toid="10340"/>
+			<item fromid="10884" toid="10896"/>
+			<item fromid="12125" toid="12137"/>
+			<item fromid="12177" toid="12187"/>
+			<item id="19619"/>
+			<item fromid="19858" toid="19877"/>
+			<item fromid="19910" toid="19931"/>
+			<item fromid="19938" toid="19945"/>
+			<item fromid="20083" toid="20086"/>
+		</terrain_and_raw>
+	</tileset>
+</materials>

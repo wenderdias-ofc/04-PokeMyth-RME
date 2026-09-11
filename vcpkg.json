@@ -1,0 +1,23 @@
+{
+  "name": "remeres",
+  "version-string": "1.0.0",
+  "dependencies": [
+    "asio",
+    "cpr",
+    "pugixml",
+    "glad",
+    "nlohmann-json",
+    "fmt",
+    "wxwidgets",
+    "opengl",
+    "protobuf",
+    "liblzma",
+    "spdlog",
+    "lua",
+    "sol2",
+    "sqlite3",
+    "stb",
+    "zlib"
+  ],
+  "builtin-baseline": "9432c416e5c543eded0b4df35a4d347b2e669208"
+}

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Rocks">
+		<doodad_and_raw>
+			<item id="468"/>
+			<item id="481"/>
+			<item fromid="777" toid="790"/>
+			<item fromid="891" toid="902"/>
+			<item fromid="914" toid="917"/>
+			<item id="1071"/>
+			<item fromid="1273" toid="1276"/>
+			<item fromid="1285" toid="1292"/>
+			<item id="1294"/>
+			<item fromid="1296" toid="1306"/>
+			<item id="1313"/>
+			<item id="1335"/>
+			<item fromid="1353" toid="1359"/>
+			<item fromid="1381" toid="1384"/>
+			<item fromid="1407" toid="1409"/>
+			<item id="1411"/>
+			<item id="1451"/>
+			<item id="1486"/>
+			<item id="1514"/>
+			<item fromid="1524" toid="1531"/>
+			<item fromid="1549" toid="1550"/>
+			<item fromid="1562" toid="1577"/>
+			<item fromid="1582" toid="1593"/>
+			<item fromid="1674" toid="1677"/>
+			<item fromid="2116" toid="2119"/>
+			<item fromid="2610" toid="2613"/>
+			<item fromid="2616" toid="2623"/>
+			<item id="2797"/>
+			<item fromid="3158" toid="3165"/>
+			<item fromid="3325" toid="3347"/>
+			<item id="3477"/>
+			<item fromid="3603" toid="3647"/>
+			<item fromid="3657" toid="3677"/>
+			<item id="3728"/>
+			<item fromid="3766" toid="3767"/>
+			<item fromid="3792" toid="3793"/>
+			<item fromid="3805" toid="3806"/>
+			<item id="3812"/>
+			<item id="3904"/>
+			<item id="3912"/>
+			<item id="3926"/>
+			<item fromid="4405" toid="4421"/>
+			<item fromid="4456" toid="4467"/>
+			<item fromid="4514" toid="4525"/>
+			<item fromid="5305" toid="5314"/>
+			<item fromid="5411" toid="5412"/>
+			<item fromid="5828" toid="5839"/>
+			<item fromid="6851" toid="6852"/>
+			<item fromid="6854" toid="6867"/>
+			<item fromid="6999" toid="7019"/>
+			<item fromid="7062" toid="7090"/>
+			<item fromid="7273" toid="7280"/>
+			<item id="7356"/>
+			<item fromid="7558" toid="7559"/>
+			<item fromid="7562" toid="7563"/>
+			<item fromid="7641" toid="7652"/>
+			<item id="8020"/>
+			<item fromid="8214" toid="8232"/>
+			<item fromid="8237" toid="8242"/>
+			<item id="8361"/>
+			<item fromid="8538" toid="8540"/>
+			<item id="8569"/>
+			<item id="8579"/>
+			<item id="8708"/>
+			<item fromid="8740" toid="8743"/>
+			<item fromid="9068" toid="9073"/>
+			<item fromid="9300" toid="9305"/>
+			<item fromid="9387" toid="9392"/>
+			<item fromid="9419" toid="9423"/>
+			<item fromid="9487" toid="9494"/>
+			<item id="9596"/>
+			<item fromid="9727" toid="9728"/>
+			<item fromid="9847" toid="9866"/>
+			<item fromid="10112" toid="10113"/>
+			<item fromid="10116" toid="10118"/>
+			<item fromid="10190" toid="10191"/>
+			<item id="10194"/>
+			<item fromid="10197" toid="10203"/>
+			<item fromid="10213" toid="10217"/>
+			<item id="10344"/>
+			<item fromid="10433" toid="10434"/>
+			<item fromid="10436" toid="10440"/>
+			<item id="10449"/>
+			<item fromid="10486" toid="10487"/>
+			<item id="10509"/>
+			<item id="10540"/>
+			<item fromid="11051" toid="11056"/>
+			<item fromid="11385" toid="11392"/>
+			<item fromid="11534" toid="11543"/>
+			<item fromid="12848" toid="12856"/>
+			<item fromid="12950" toid="12951"/>
+			<item fromid="12956" toid="12968"/>
+			<item fromid="12970" toid="12987"/>
+			<item id="12994"/>
+			<item fromid="13199" toid="13200"/>
+			<item fromid="13474" toid="13477"/>
+			<item id="13678"/>
+			<item id="13682"/>
+			<item id="13868"/>
+			<item fromid="14620" toid="14622"/>
+			<item fromid="14647" toid="14652"/>
+			<item fromid="14655" toid="14665"/>
+			<item fromid="14887" toid="14898"/>
+			<item id="15117"/>
+			<item fromid="17221" toid="17232"/>
+			<item fromid="17433" toid="17434"/>
+			<item fromid="18005" toid="18008"/>
+			<item id="18132"/>
+			<item fromid="18200" toid="18207"/>
+			<item fromid="18333" toid="18336"/>
+			<item fromid="18691" toid="18695"/>
+			<item fromid="19451" toid="19474"/>
+			<item fromid="19744" toid="19772"/>
+			<item id="19959"/>
+			<item fromid="20168" toid="20174"/>
+			<item id="20176"/>
+			<item id="20179"/>
+			<item fromid="20190" toid="20192"/>
+			<item fromid="20938" toid="20942"/>
+			<item fromid="20946" toid="20958"/>
+			<item fromid="21200" toid="21211"/>
+			<item fromid="21456" toid="21457"/>
+			<item id="21473"/>
+			<item id="26614"/>
+			<item fromid="26723" toid="26728"/>
+			<item fromid="26730" toid="26735"/>
+			<item fromid="26742" toid="26744"/>
+			<item fromid="26746" toid="26749"/>
+			<item id="26776"/>
+			<item id="27702"/>
+			<item id="27724"/>
+			<item id="27731"/>
+			<item id="27748"/>
+			<item id="27818"/>
+			<item fromid="31055" toid="31057"/>
+			<item id="41609"/>
+			<item id="41616"/>
+		</doodad_and_raw>
+	</tileset>
+</materials>

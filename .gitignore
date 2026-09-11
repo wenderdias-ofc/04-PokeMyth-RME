@@ -1,0 +1,10 @@
+﻿bin/*.exe
+bin/*.dll
+bin/*.pdb
+bin/data/materials/materials.db
+vcproj/Project/obj/
+vcproj/Project/vcpkg_installed/
+vcproj/.vs/
+*.user
+build/
+rme.cfg

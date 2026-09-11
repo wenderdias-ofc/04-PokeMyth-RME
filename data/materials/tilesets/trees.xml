@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Trees">
+		<doodad_and_raw>
+			<item fromid="1438" toid="1439"/>
+			<item fromid="1479" toid="1480"/>
+			<item id="2105"/>
+			<item fromid="2697" toid="2700"/>
+			<item id="2703"/>
+			<item id="2705"/>
+			<item fromid="2709" toid="2711"/>
+			<item fromid="2713" toid="2720"/>
+			<item id="2722"/>
+			<item fromid="2762" toid="2768"/>
+			<item id="2784"/>
+			<item id="3910"/>
+			<item fromid="3986" toid="4008"/>
+			<item fromid="4010" toid="4012"/>
+			<item id="4014"/>
+			<item fromid="4016" toid="4017"/>
+			<item fromid="4035" toid="4067"/>
+			<item fromid="4113" toid="4133"/>
+			<item fromid="4186" toid="4201"/>
+			<item fromid="4210" toid="4250"/>
+			<item fromid="5092" toid="5095"/>
+			<item fromid="5156" toid="5157"/>
+			<item fromid="5390" toid="5391"/>
+			<item id="6094"/>
+			<item fromid="6175" toid="6176"/>
+			<item fromid="6178" toid="6181"/>
+			<item fromid="6232" toid="6233"/>
+			<item id="6275"/>
+			<item fromid="7020" toid="7023"/>
+			<item id="8139"/>
+			<item id="8583"/>
+			<item fromid="8785" toid="8786"/>
+			<item id="8788"/>
+			<item fromid="8792" toid="8793"/>
+			<item fromid="8797" toid="8818"/>
+			<item id="8864"/>
+			<item fromid="8986" toid="9001"/>
+			<item fromid="9013" toid="9018"/>
+			<item fromid="9575" toid="9582"/>
+			<item fromid="9753" toid="9758"/>
+			<item fromid="9768" toid="9769"/>
+			<item id="10143"/>
+			<item id="10501"/>
+			<item fromid="10504" toid="10506"/>
+			<item fromid="10728" toid="10729"/>
+			<item id="10731"/>
+			<item fromid="10869" toid="10871"/>
+			<item fromid="10877" toid="10878"/>
+			<item fromid="10912" toid="10913"/>
+			<item id="10917"/>
+			<item id="13175"/>
+			<item id="15144"/>
+			<item fromid="19689" toid="19692"/>
+			<item id="20759"/>
+			<item id="20761"/>
+			<item fromid="20803" toid="20827"/>
+			<item fromid="20895" toid="20907"/>
+			<item fromid="21132" toid="21135"/>
+			<item fromid="21193" toid="21194"/>
+		</doodad_and_raw>
+	</tileset>
+</materials>

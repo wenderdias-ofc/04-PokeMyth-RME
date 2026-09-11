@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Loot">
+		<items>
+			<item fromid="2005" toid="2007"/>
+			<item id="2009"/>
+			<item fromid="2011" toid="2015"/>
+			<item fromid="2031" toid="2033"/>
+			<item id="2562"/>
+			<item fromid="2574" toid="2577"/>
+			<item id="5553"/>
+			<item id="10150"/>
+		</items>
+	</tileset>
+</materials>

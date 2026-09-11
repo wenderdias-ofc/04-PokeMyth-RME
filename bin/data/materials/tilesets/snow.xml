@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Snow">
+		<terrain_and_raw>
+			<item id="483"/>
+			<item id="486"/>
+			<item fromid="670" toid="671"/>
+			<item id="2111"/>
+			<item fromid="4737" toid="4748"/>
+			<item fromid="6580" toid="6626"/>
+			<item fromid="6683" toid="6686"/>
+			<item fromid="6695" toid="6718"/>
+			<item fromid="6750" toid="6753"/>
+			<item fromid="6757" toid="6760"/>
+			<item fromid="6763" toid="6767"/>
+			<item id="6838"/>
+			<item fromid="6869" toid="6881"/>
+			<item fromid="6925" toid="6937"/>
+			<item fromid="6939" toid="6952"/>
+			<item fromid="7060" toid="7061"/>
+			<item id="7107"/>
+			<item fromid="7110" toid="7120"/>
+			<item fromid="7145" toid="7157"/>
+			<item fromid="7171" toid="7173"/>
+			<item fromid="7185" toid="7186"/>
+			<item id="7200"/>
+			<item fromid="7236" toid="7237"/>
+			<item fromid="7508" toid="7511"/>
+			<item fromid="8570" toid="8571"/>
+			<item id="8574"/>
+			<item id="8922"/>
+			<item id="10027"/>
+			<item fromid="11043" toid="11050"/>
+			<item id="11125"/>
+			<item fromid="19431" toid="19433"/>
+			<item id="27676"/>
+			<item id="27707"/>
+			<item id="28569"/>
+			<item id="30021"/>
+		</terrain_and_raw>
+	</tileset>
+</materials>

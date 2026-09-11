@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<!-- PokeMyth tilesets generated from items.lua -->
+	<include file="tilesets/walls.xml"/>
+	<include file="tilesets/floors.xml"/>
+	<include file="tilesets/grass.xml"/>
+	<include file="tilesets/water.xml"/>
+	<include file="tilesets/earth.xml"/>
+	<include file="tilesets/snow.xml"/>
+	<include file="tilesets/roofs.xml"/>
+	<include file="tilesets/trees.xml"/>
+	<include file="tilesets/rocks.xml"/>
+	<include file="tilesets/ambient.xml"/>
+	<include file="tilesets/pokemon.xml"/>
+	<include file="tilesets/containers.xml"/>
+	<include file="tilesets/equipment.xml"/>
+	<include file="tilesets/fields.xml"/>
+	<include file="tilesets/consumables.xml"/>
+	<include file="tilesets/loot.xml"/>
+	<include file="tilesets/misc.xml"/>
+	<include file="tilesets/structures.xml"/>
+</materials>

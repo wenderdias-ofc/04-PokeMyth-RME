@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Consumables">
+		<items>
+			<item id="2317"/>
+			<item id="2674"/>
+			<item id="2677"/>
+			<item id="2680"/>
+			<item fromid="2785" toid="2786"/>
+			<item fromid="4180" toid="4181"/>
+			<item fromid="7439" toid="7440"/>
+			<item id="7443"/>
+			<item id="7498"/>
+			<item id="7588"/>
+			<item id="7591"/>
+			<item id="7618"/>
+			<item fromid="7634" toid="7636"/>
+			<item id="7935"/>
+			<item id="7937"/>
+			<item fromid="8472" toid="8474"/>
+			<item id="8704"/>
+			<item id="8840"/>
+			<item id="9687"/>
+			<item id="9744"/>
+			<item id="10089"/>
+			<item id="10092"/>
+			<item id="12328"/>
+			<item id="12415"/>
+			<item id="13506"/>
+			<item id="13537"/>
+			<item id="13924"/>
+			<item id="14351"/>
+			<item fromid="27641" toid="27644"/>
+			<item fromid="27646" toid="27647"/>
+			<item id="27681"/>
+		</items>
+	</tileset>
+</materials>

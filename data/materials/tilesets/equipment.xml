@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Equipment">
+		<items>
+			<item fromid="2125" toid="2126"/>
+			<item fromid="2129" toid="2133"/>
+			<item fromid="2135" toid="2136"/>
+			<item id="2138"/>
+			<item id="2142"/>
+			<item id="2161"/>
+			<item id="2195"/>
+			<item id="2218"/>
+			<item id="2263"/>
+			<item id="2270"/>
+			<item id="2358"/>
+			<item id="2382"/>
+			<item id="2580"/>
+			<item id="5462"/>
+			<item id="5940"/>
+			<item id="6132"/>
+			<item id="7457"/>
+			<item id="7731"/>
+			<item id="8266"/>
+			<item fromid="9817" toid="9819"/>
+			<item fromid="9931" toid="9933"/>
+			<item fromid="10021" toid="10022"/>
+			<item fromid="10218" toid="10221"/>
+			<item fromid="11117" toid="11118"/>
+			<item id="11240"/>
+			<item id="11303"/>
+			<item id="11329"/>
+			<item id="11374"/>
+			<item id="11393"/>
+			<item id="12424"/>
+			<item id="14333"/>
+			<item id="15403"/>
+			<item id="15410"/>
+			<item id="18402"/>
+			<item fromid="18406" toid="18407"/>
+			<item id="21469"/>
+			<item id="21691"/>
+			<item fromid="23540" toid="23541"/>
+			<item id="23554"/>
+			<item id="26820"/>
+		</items>
+	</tileset>
+</materials>

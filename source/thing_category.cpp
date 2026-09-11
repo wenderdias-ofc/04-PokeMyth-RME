@@ -1,0 +1,123 @@
+//////////////////////////////////////////////////////////////////////
+// CategoryDefinition registry for native PokeMyth 3.33
+//////////////////////////////////////////////////////////////////////
+
+#include "main.h"
+
+#include "thing_category.h"
+
+#include <cctype>
+
+namespace {
+
+std::string toLowerAscii(std::string_view view) {
+	std::string out;
+	out.reserve(view.size());
+	for (char ch : view) {
+		out.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
+	}
+	return out;
+}
+
+// Wire table for Version 3.33 — order and firstClientId must not change.
+const std::vector<CategoryDefinition>& buildNativeCategories() {
+	static const std::vector<CategoryDefinition> kNative = {
+		// id, name, first, isDat, sprites, anim, dir, otb, packing, pokemonFamily, itemFamily, render, palette, key
+		{0, "Item", 100, true, true, true, false, true, false, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "item"},
+		{1, "Outfit", 1, true, true, true, true, false, true, false, false, CategoryRenderMode::OutfitColorized, CategoryPaletteType::BrowseOnly, "outfit"},
+		{2, "Npc", 1, true, true, true, true, false, true, false, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::CreatureNpc, "npc"},
+		{3, "Pokemon", 1, true, true, true, true, false, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::CreaturePokemon, "pokemon"},
+		{4, "PokemonAddon", 1, true, true, true, true, false, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::BrowseOnly, "pokemonAddon"},
+		{5, "PokemonAbility", 1, true, true, true, true, false, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::BrowseOnly, "pokemonAbility"},
+		{6, "VisualEffect", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Effect, CategoryPaletteType::BrowseOnly, "visualEffect"},
+		{7, "Missile", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Missile, CategoryPaletteType::BrowseOnly, "missile"},
+		{8, "Base", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseBase"},
+		{9, "Shiny", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseShiny"},
+		{10, "Regional", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseRegional"},
+		{11, "PokeMyth", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpsePokeMyth"},
+		{12, "Pokeball", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokeball"},
+		{13, "Alive", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokemonIconAlive"},
+		{14, "Fainted", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokemonIconFainted"},
+		{15, "Stone", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "evolveStone"},
+		{16, "Mega Stone", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "megaStone"},
+	};
+	return kNative;
+}
+
+} // namespace
+
+const std::vector<CategoryDefinition>& nativeCategories() {
+	return buildNativeCategories();
+}
+
+const CategoryDefinition* findCategory(uint8_t id) {
+	const auto& cats = nativeCategories();
+	if (id >= cats.size()) {
+		return nullptr;
+	}
+	// ids are dense 0..N-1 in declaration order
+	if (cats[id].id == id) {
+		return &cats[id];
+	}
+	for (const auto& def : cats) {
+		if (def.id == id) {
+			return &def;
+		}
+	}
+	return nullptr;
+}
+
+const CategoryDefinition* findCategory(ThingCategory category) {
+	if (category == ThingCategory::Invalid || category == ThingCategory::Last) {
+		return nullptr;
+	}
+	return findCategory(static_cast<uint8_t>(category));
+}
+
+const CategoryDefinition* findCategoryByName(std::string_view name) {
+	if (name.empty()) {
+		return nullptr;
+	}
+	// Accept lua/OTB camelCase keys (corpseBase) and display names (Base).
+	auto compactAscii = [](std::string_view view) {
+		std::string compact;
+		compact.reserve(view.size());
+		for (char ch : view) {
+			if (ch != '_' && ch != ' ' && ch != '-') {
+				compact.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
+			}
+		}
+		return compact;
+	};
+
+	const std::string key = toLowerAscii(name);
+	const std::string compact = compactAscii(name);
+	for (const auto& def : nativeCategories()) {
+		if (toLowerAscii(def.name) == key) {
+			return &def;
+		}
+		if (def.key && def.key[0] != '\0' && toLowerAscii(def.key) == key) {
+			return &def;
+		}
+	}
+	// Accept optional separators (pokemon_addon / pokemonaddon / corpseBase)
+	for (const auto& def : nativeCategories()) {
+		if (compactAscii(def.name) == compact) {
+			return &def;
+		}
+		if (def.key && def.key[0] != '\0' && compactAscii(def.key) == compact) {
+			return &def;
+		}
+	}
+	return nullptr;
+}
+
+int nativeDatSectionCount() {
+	int count = 0;
+	for (const auto& def : nativeCategories()) {
+		if (def.isDatSection) {
+			++count;
+		}
+	}
+	return count;
+}

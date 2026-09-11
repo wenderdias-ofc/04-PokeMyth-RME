@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Earth">
+		<terrain_and_raw>
+			<item id="101"/>
+			<item fromid="103" toid="104"/>
+			<item id="194"/>
+			<item id="231"/>
+			<item id="280"/>
+			<item id="368"/>
+			<item id="804"/>
+			<item id="806"/>
+			<item id="836"/>
+			<item id="2160"/>
+			<item fromid="3264" toid="3265"/>
+			<item fromid="4342" toid="4343"/>
+			<item id="4373"/>
+			<item fromid="4596" toid="4607"/>
+			<item fromid="4667" toid="4690"/>
+			<item fromid="4760" toid="4783"/>
+			<item fromid="4796" toid="4819"/>
+			<item fromid="4832" toid="4833"/>
+			<item fromid="5711" toid="5726"/>
+			<item id="5747"/>
+			<item fromid="5750" toid="5754"/>
+			<item id="7352"/>
+			<item fromid="7516" toid="7519"/>
+			<item id="7654"/>
+			<item fromid="7666" toid="7669"/>
+			<item fromid="7671" toid="7672"/>
+			<item fromid="7833" toid="7837"/>
+			<item fromid="7975" toid="7976"/>
+			<item fromid="7987" toid="8008"/>
+			<item id="8015"/>
+			<item fromid="8017" toid="8019"/>
+			<item fromid="8021" toid="8028"/>
+			<item fromid="8030" toid="8045"/>
+			<item fromid="8048" toid="8057"/>
+			<item fromid="8117" toid="8138"/>
+			<item fromid="8168" toid="8169"/>
+			<item id="8292"/>
+			<item fromid="8315" toid="8322"/>
+			<item fromid="8324" toid="8325"/>
+			<item fromid="8335" toid="8346"/>
+			<item fromid="8362" toid="8367"/>
+			<item id="8369"/>
+			<item id="8371"/>
+			<item fromid="8416" toid="8417"/>
+			<item id="8424"/>
+			<item fromid="8432" toid="8434"/>
+			<item fromid="8447" toid="8458"/>
+			<item fromid="8460" toid="8471"/>
+			<item id="8568"/>
+			<item id="8594"/>
+			<item fromid="8913" toid="8917"/>
+			<item fromid="9026" toid="9042"/>
+			<item id="9059"/>
+			<item fromid="9792" toid="9799"/>
+			<item id="10164"/>
+			<item id="10176"/>
+			<item id="10359"/>
+			<item id="10362"/>
+			<item fromid="10441" toid="10448"/>
+			<item fromid="10456" toid="10467"/>
+			<item fromid="10617" toid="10649"/>
+			<item fromid="11016" toid="11027"/>
+			<item fromid="11077" toid="11088"/>
+			<item fromid="11145" toid="11160"/>
+			<item fromid="11165" toid="11188"/>
+			<item id="11561"/>
+			<item fromid="11631" toid="11637"/>
+			<item id="12912"/>
+			<item id="12929"/>
+			<item fromid="13201" toid="13212"/>
+			<item id="13505"/>
+			<item fromid="14435" toid="14436"/>
+			<item id="15635"/>
+			<item fromid="18667" toid="18675"/>
+			<item fromid="18682" toid="18683"/>
+			<item fromid="18687" toid="18690"/>
+			<item fromid="18918" toid="18929"/>
+			<item fromid="18943" toid="18944"/>
+			<item fromid="19506" toid="19507"/>
+			<item fromid="20926" toid="20931"/>
+			<item fromid="21315" toid="21348"/>
+			<item id="21416"/>
+			<item id="26604"/>
+			<item id="27685"/>
+			<item id="30019"/>
+			<item id="41613"/>
+			<item fromid="41618" toid="41630"/>
+		</terrain_and_raw>
+	</tileset>
+</materials>

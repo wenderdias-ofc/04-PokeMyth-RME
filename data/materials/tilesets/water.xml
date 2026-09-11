@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+	<tileset name="Water">
+		<terrain_and_raw>
+			<item id="493"/>
+			<item fromid="1364" toid="1367"/>
+			<item fromid="1379" toid="1380"/>
+			<item id="1771"/>
+			<item id="2099"/>
+			<item fromid="2755" toid="2758"/>
+			<item fromid="2774" toid="2775"/>
+			<item fromid="3569" toid="3574"/>
+			<item fromid="4608" toid="4625"/>
+			<item fromid="4632" toid="4666"/>
+			<item fromid="4691" toid="4736"/>
+			<item fromid="4749" toid="4755"/>
+			<item fromid="4820" toid="4825"/>
+			<item fromid="4828" toid="4831"/>
+			<item fromid="4876" toid="4882"/>
+			<item id="5418"/>
+			<item fromid="5424" toid="5425"/>
+			<item fromid="5660" toid="5665"/>
+			<item id="6353"/>
+			<item fromid="6627" toid="6682"/>
+			<item fromid="6687" toid="6694"/>
+			<item id="7178"/>
+			<item id="7252"/>
+			<item fromid="7551" toid="7553"/>
+			<item id="7711"/>
+			<item fromid="7943" toid="7954"/>
+			<item id="8632"/>
+			<item id="8863"/>
+			<item fromid="9586" toid="9587"/>
+			<item id="9600"/>
+			<item id="9632"/>
+			<item id="10010"/>
+			<item fromid="10499" toid="10500"/>
+			<item fromid="11030" toid="11042"/>
+			<item id="11450"/>
+			<item fromid="13547" toid="13552"/>
+			<item fromid="13822" toid="13824"/>
+			<item id="13863"/>
+			<item id="13953"/>
+			<item id="15147"/>
+			<item fromid="15401" toid="15402"/>
+			<item id="15560"/>
+			<item fromid="18580" toid="18590"/>
+			<item fromid="18659" toid="18662"/>
+			<item fromid="18664" toid="18666"/>
+			<item fromid="18684" toid="18686"/>
+			<item fromid="18865" toid="18866"/>
+			<item fromid="18945" toid="18958"/>
+			<item fromid="19881" toid="19896"/>
+			<item fromid="20094" toid="20096"/>
+			<item id="20230"/>
+			<item id="26736"/>
+			<item id="27668"/>
+			<item id="27678"/>
+			<item id="27720"/>
+			<item id="27749"/>
+			<item id="27781"/>
+			<item id="27813"/>
+			<item id="30001"/>
+			<item id="30028"/>
+		</terrain_and_raw>
+	</tileset>
+</materials>
