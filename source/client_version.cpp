@@ -13,24 +13,13 @@ std::vector<ClientVersion*> ClientVersion::versions;
 ClientVersion* ClientVersion::latest = nullptr;
 
 ClientVersion::ClientVersion(ClientVersionID id, std::string name, OTBVersion otb, MapVersionID otbm,
-	uint32_t datSignature, uint32_t sprSignature, DatFormat datFormat) :
+	uint32_t datSignature, uint32_t sprSignature) :
 	id(id),
 	name(std::move(name)),
 	otb(otb),
 	otbm(otbm),
 	dat_signature(datSignature),
-	spr_signature(sprSignature),
-	dat_format(datFormat) {
-}
-
-DatFormat ClientVersion::getDatFormatForSignature(uint32_t signature) const {
-	if (signature == rme_wire::DatSignatureLegacy) {
-		return DAT_FORMAT_UNKNOWN;
-	}
-	if (signature == rme_wire::DatSignature || signature == dat_signature) {
-		return DAT_FORMAT_333;
-	}
-	return DAT_FORMAT_UNKNOWN;
+	spr_signature(sprSignature) {
 }
 
 ClientVersion* ClientVersion::get(ClientVersionID id) {
@@ -67,8 +56,7 @@ void ClientVersion::loadVersions() {
 		OTBVersion { static_cast<int>(rme_wire::OtbMajor), static_cast<int>(rme_wire::OtbMinor) },
 		MAP_OTBM_NATIVE,
 		rme_wire::DatSignature,
-		rme_wire::SprSignature,
-		DAT_FORMAT_333
+		rme_wire::SprSignature
 	);
 	versions.push_back(latest);
 }

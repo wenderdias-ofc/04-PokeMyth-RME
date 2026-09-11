@@ -20,7 +20,7 @@
 #include "graphics.h"
 
 #include "client_assets.h"
-#include "client_version.h"
+#include "dat_format.h"
 #include "thing_category.h"
 #include "artprovider.h"
 #include "filehandle.h"
@@ -238,7 +238,6 @@ void GraphicManager::clear() {
 	spritefile.clear();
 
 	thing_counts.fill(0);
-	dat_format = DAT_FORMAT_UNKNOWN;
 	loaded_textures = 0;
 	lastclean = std::chrono::steady_clock::now();
 }
@@ -253,14 +252,6 @@ void GraphicManager::cleanSoftwareSprites() {
 
 GameSprite* GraphicManager::getCreatureSprite(int lookType, ThingCategory category) {
 	return getThingSprite(static_cast<uint16_t>(lookType), category);
-}
-
-int GraphicManager::packThingKey(ThingCategory category, uint16_t localId) const {
-	return thingSpriteSpaceKey(category, localId);
-}
-
-int GraphicManager::spriteSpaceKey(ThingCategory category, uint16_t localId) const {
-	return thingSpriteSpaceKey(category, localId);
 }
 
 GameSprite* GraphicManager::getThingSprite(uint16_t id, ThingCategory category) {
@@ -293,23 +284,6 @@ void GraphicManager::setThingCount(ThingCategory category, uint16_t count) {
 		return;
 	}
 	thing_counts[index] = count;
-}
-
-uint16_t GraphicManager::getItemSpriteMaxID() const {
-	return getThingCount(ThingCategory::Item);
-}
-
-uint16_t GraphicManager::getCreatureSpriteMaxID() const {
-	// Prefer pokemon section size; palette uses this as max lookType estimate.
-	const uint16_t pokemon = getThingCount(ThingCategory::Pokemon);
-	if (pokemon > 0) {
-		return pokemon;
-	}
-	const uint16_t npc = getThingCount(ThingCategory::Npc);
-	if (npc > 0) {
-		return npc;
-	}
-	return getThingCount(ThingCategory::Outfit);
 }
 
 bool GraphicManager::getSpriteRGBAImage(uint32_t spriteId, wxImage &outImage) {
@@ -511,7 +485,7 @@ bool GraphicManager::loadEditorSprites() {
 	return true;
 }
 
-// Native DAT/SPR asset path (OTFI + 8-section DAT + SPR).
+// Native DAT/SPR asset path (OTFI + 17-section DAT + SPR).
 bool GraphicManager::loadOTFI(const FileName &filename, wxString &error, wxArrayString &warnings) {
 	wxDir dir(filename.GetFullPath());
 	wxString otfi_file;
@@ -585,10 +559,10 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 		return false;
 	}
 
-	if (!client_version) {
-		client_version = ClientVersion::fromSettings();
+	if (nativeDatSectionCount() != rme_wire::DatSectionCount) {
+		error += "CategoryDefinition registry is not a complete 17-section DAT table";
+		return false;
 	}
-	dat_format = DAT_FORMAT_333;
 
 	// Header: one U16 count per dat-section definition, in registry order (17).
 	for (const auto& def : nativeCategories()) {
@@ -619,7 +593,7 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 		}
 		const auto category = static_cast<ThingCategory>(def.id);
 		const uint16_t maxId = getThingCount(category);
-		const uint16_t firstId = def.firstClientId;
+		const uint16_t firstId = firstThingId(category);
 
 		// Empty section (count 0) or max below first id: skip body.
 		if (maxId == 0 || maxId < firstId) {
@@ -1103,51 +1077,6 @@ bool GraphicManager::loadSpriteDump(uint8_t*&target, uint16_t &size, int sprite_
 	}
 
 	return false;
-}
-
-bool GraphicManager::loadItemSpriteMetadata(const std::shared_ptr<ItemType> &t, wxString &error, wxArrayString &warnings) {
-	GameSprite* sType = newd GameSprite();
-	sType->id = t->id;
-	sprite_space[t->id] = sType;
-	setThingCount(ThingCategory::Item, std::max<uint16_t>(getThingCount(ThingCategory::Item), t->id));
-
-	// Number of blendframes (some sprites consist of several merged sprites
-	sType->layers = t->layers;
-	sType->pattern_x = t->pattern_width;
-	sType->pattern_y = t->pattern_height;
-	sType->pattern_z = t->pattern_depth;
-
-	// Length of animation
-	sType->sprite_phase_size = t->m_animationPhases.size();
-	has_frame_durations = t->m_animationPhases.size() > 0;
-
-	if (sType->sprite_phase_size > 0) {
-		sType->animator = newd Animator(sType->sprite_phase_size, static_cast<int>(t->start_frame), t->loop_count, t->async_animation);
-		if (has_frame_durations) {
-			int frameIndex = 0;
-			for (const auto phase : t->m_animationPhases) {
-				FrameDuration* frame_duration = sType->animator->getFrameDuration(frameIndex);
-				frame_duration->setValues(phase.first, phase.second);
-				frameIndex++;
-			}
-			sType->animator->reset();
-		}
-	}
-
-	sType->numsprites = (int)sType->layers * (int)sType->pattern_x * (int)sType->pattern_y * sType->pattern_z * std::max<int>(1, sType->sprite_phase_size);
-
-	// Read the sprite ids
-	for (uint32_t i = 0; i < sType->numsprites; ++i) {
-		uint32_t sprite_id = t->m_sprites[i];
-
-		if (image_space[sprite_id] == nullptr) {
-			GameSprite::NormalImage* img = newd GameSprite::NormalImage();
-			img->id = sprite_id;
-			image_space[sprite_id] = img;
-		}
-		sType->spriteList.push_back(static_cast<GameSprite::NormalImage*>(image_space[sprite_id]));
-	}
-	return true;
 }
 
 void GraphicManager::addSpriteToCleanup(GameSprite* spr) {

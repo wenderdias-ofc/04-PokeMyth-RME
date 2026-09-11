@@ -496,7 +496,7 @@ wxNotebookPage* PreferencesWindow::CreateClientPage() {
 	client_list_sizer->Add(tmp_text, wxSizerFlags(0).Expand());
 
 	auto* profile_label = newd wxStaticText(client_list_window, wxID_ANY, wxString("Native 3.33"));
-	profile_label->SetToolTip("This editor exclusively loads classic DAT/SPR and OTB 3/59.");
+	profile_label->SetToolTip("This editor exclusively loads native 17-section DAT/SPR and OTB 3/59.");
 	client_list_sizer->Add(profile_label, wxSizerFlags(0).Expand());
 
 	tmp_text = newd wxStaticText(client_list_window, wxID_ANY, wxString("Client directory:"));

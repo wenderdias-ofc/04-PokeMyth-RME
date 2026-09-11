@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-// Wire order matches OTClient ThingCategory / server LookCategory.
+// Wire order matches ObjectBuilder / OTClient ThingCategory / server LookCategory.
 // Values stay fixed for protocol compatibility; prefer CategoryDefinition for logic.
 enum class ThingCategory : uint8_t {
 	Item = 0,              // lua/OTB: item
@@ -96,6 +96,13 @@ inline ThingCategory thingCategoryFromName(std::string_view name) {
 	return def ? static_cast<ThingCategory>(def->id) : ThingCategory::Item;
 }
 
+// Missing / unknown datCategory is ITEM (0). Maps and OTB entries without
+// ITEM_ATTR_DATCATEGORY stay on the unpacked item clientId space.
+inline ThingCategory resolveThingCategory(uint8_t id) {
+	const CategoryDefinition* def = findCategory(id);
+	return def ? static_cast<ThingCategory>(def->id) : ThingCategory::Item;
+}
+
 // sprite_space key: Item stays unpacked (clientId); other sections pack (category * base + localId).
 inline int thingSpriteSpaceKey(const CategoryDefinition* def, uint16_t localId) {
 	if (!def || !def->usesSpriteIdPacking) {
@@ -128,19 +135,28 @@ inline const char* thingCategoryName(ThingCategory category) {
 	return def ? def->name : "Invalid";
 }
 
-// Single native wire protocol constants (OTBM header 2, OTB 3.59, classic DAT/SPR).
+// Single native wire protocol constants (OTBM header 2, OTB 3.59, 17-section DAT/SPR).
 namespace rme_wire {
 	static constexpr uint16_t ClientVersionId = 333;
 	static constexpr uint32_t DatSignature = 0x504D1333u; // 17-section DAT
-	static constexpr uint32_t DatSignatureLegacy = 0x504D0333u; // rejected 8-section DAT
+	static constexpr uint32_t DatSignatureLegacy = 0x504D0333u; // rejected; never loaded
 	static constexpr uint32_t SprSignature = 0x504D5350u;
 	static constexpr uint32_t OtbMajor = 3;
 	static constexpr uint32_t OtbMinor = 59;
 	static constexpr uint32_t OtbmHeaderVersion = 2;
 	static constexpr int DatSectionCount = static_cast<int>(ThingCategory::Last);
+	static constexpr uint8_t ItemAttrDatCategory = 0x2E;
 	// Disk filename stem for DAT/SPR when OTFI is absent (not a product label).
 	static constexpr const char* DefaultAssetStem = "PokeMyth";
 	static constexpr uint32_t MaxSpritesPerThing = 4096;
 }
+
+static_assert(static_cast<uint8_t>(ThingCategory::Item) == 0, "ITEM must be category 0 so missing datCategory stays map-safe");
+static_assert(static_cast<uint8_t>(ThingCategory::CorpseBase) == 8, "item-family leaves start at 8");
+static_assert(static_cast<uint8_t>(ThingCategory::MegaStone) == 16, "item-family leaves end at 16");
+static_assert(static_cast<uint8_t>(ThingCategory::Last) == 17, "native registry is 17 categories");
+static_assert(rme_wire::DatSignature == 0x504D1333u, "native DAT signature");
+static_assert(rme_wire::DatSectionCount == 17, "native DAT has 17 header sections");
+static_assert(rme_wire::ItemAttrDatCategory == 0x2E, "OTB ITEM_ATTR_DATCATEGORY");
 
 #endif

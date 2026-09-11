@@ -292,7 +292,7 @@ bool GUI::LoadDataFiles(wxString &error, wxArrayString &warnings) {
 	ClientVersion &version = GetCurrentVersion();
 
 	g_gui.CreateLoadBar("Loading native 3.33 assets");
-	g_gui.SetLoadDone(0, "Loading classic DAT/SPR client files");
+	g_gui.SetLoadDone(0, "Loading native DAT/SPR client files");
 	spdlog::info("Loading assets for {}", version.getName());
 
 	g_gui.SetLoadDone(10, "Loading OTFI / DAT / SPR...");
@@ -317,7 +317,6 @@ bool GUI::LoadDataFiles(wxString &error, wxArrayString &warnings) {
 		warnings.push_back(w);
 	}
 
-	gfx.setClientVersion(&version);
 	if (!gfx.loadSpriteMetadata(gfx.getMetadataFileName(), error, warnings)) {
 		return false;
 	}

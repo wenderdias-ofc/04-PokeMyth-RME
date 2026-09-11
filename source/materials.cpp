@@ -1752,15 +1752,11 @@ void Materials::populateItemFamilyTilesets() {
 			continue;
 		}
 
-		const CategoryDefinition* def = findCategory(type->datCategory);
-		if (!def || def->paletteType != CategoryPaletteType::MapItem || !def->isItemFamily) {
+		const ThingCategory category = type->category();
+		if (!isItemFamilyLeaf(category)) {
 			continue;
 		}
-		if (def->id == static_cast<uint8_t>(ThingCategory::Item)) {
-			continue;
-		}
-
-		addToTileset(def->name, type->id, TILESET_ITEM);
+		addToTileset(thingCategoryName(category), type->id, TILESET_ITEM);
 	}
 }
 

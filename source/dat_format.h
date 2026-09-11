@@ -1,14 +1,9 @@
 //////////////////////////////////////////////////////////////////////
-// Classic DAT format (native 3.33 only)
+// Native 3.33 DAT flag stream
 //////////////////////////////////////////////////////////////////////
 
 #ifndef RME_DAT_FORMAT_H_
 #define RME_DAT_FORMAT_H_
-
-enum DatFormat {
-	DAT_FORMAT_UNKNOWN = 0,
-	DAT_FORMAT_333, // Native 3.33 — 17 sections, U32 sprites, frame groups
-};
 
 enum DatFlag {
 	DatFlagGround = 0,
@@ -44,8 +39,7 @@ enum DatFlag {
 	DatFlagFullGround = 30,
 	DatFlagLook = 31,
 	DatFlagCloth = 32,
-	// On wire, 33 is legacy market payload (handled as DatFlagMarketLegacy).
-	// Canonical enums continue with Usable=34; Market is not a separate storage attr in RME.
+	// Wire 33 is the market payload (name + extra fields); RME does not persist it.
 	DatFlagMarket = 33,
 	DatFlagUsable = 34,
 	DatFlagWrappable = 35,

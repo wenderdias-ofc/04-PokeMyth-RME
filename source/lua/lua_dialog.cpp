@@ -1604,7 +1604,7 @@ LuaDialog* LuaDialog::item(sol::table options) {
 		currentRowSizer->Add(label, 0, getSizerFlags(options, wxALIGN_CENTER_VERTICAL | wxRIGHT), getSizerBorder(options));
 	}
 
-	int clientId = (itemId > 100 && itemId <= g_items.getMaxID()) ? g_items[itemId].spriteSpaceKey() : 0;
+	int clientId = (itemId >= g_items.getMinID() && itemId <= g_items.getMaxID()) ? g_items[itemId].spriteSpaceKey() : 0;
 	auto btn = new ItemButton(getParentForWidget(), RENDER_SIZE_32x32, clientId);
 	currentRowSizer->Add(btn, 0, getSizerFlags(options, wxALIGN_CENTER_VERTICAL | wxRIGHT), getSizerBorder(options));
 
@@ -1841,7 +1841,7 @@ void LuaDialog::handleItemButtonClick(const std::string &id, ItemButton* btn, bo
 		FindItemDialog dlg(this, "Select Item", false);
 		if (dlg.ShowModal() == wxID_OK) {
 			int newItemId = dlg.getResultID();
-			int newClientId = (newItemId > 100 && newItemId <= g_items.getMaxID()) ? g_items[newItemId].spriteSpaceKey() : 0;
+			int newClientId = (newItemId >= g_items.getMinID() && newItemId <= g_items.getMaxID()) ? g_items[newItemId].spriteSpaceKey() : 0;
 			btn->SetSprite(newClientId);
 			btn->Refresh();
 			values[id] = sol::make_object(lua, newItemId);

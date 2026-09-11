@@ -20,6 +20,7 @@
 
 #include "filehandle.h"
 #include "brush_enums.h"
+#include "thing_category.h"
 
 #include <unordered_map>
 
@@ -128,7 +129,7 @@ enum itemattrib_t {
 
 	ITEM_ATTR_WRITEABLE3,
 
-	ITEM_ATTR_DATCATEGORY = 0x2E,
+	ITEM_ATTR_DATCATEGORY = rme_wire::ItemAttrDatCategory,
 
 	ITEM_ATTR_LAST = 0x2F
 };
@@ -315,19 +316,15 @@ public:
 
 	// sprite_space key for this item's DAT (datCategory, clientId) pair
 	int spriteSpaceKey() const;
+	ThingCategory category() const {
+		return resolveThingCategory(datCategory);
+	}
 
 public:
 	GameSprite* sprite = nullptr;
 	Brush* brush = nullptr;
 	Brush* doodad_brush = nullptr;
 	RAWBrush* raw_brush = nullptr;
-
-	std::vector<std::pair<int, int>> m_animationPhases;
-	int m_numPatternX { 0 }, m_numPatternY { 0 }, m_numPatternZ { 0 };
-	int m_layers { 0 };
-	std::vector<int> m_sprites;
-
-	uint8_t sprite_phase_size = 0;
 
 	uint16_t id = 0;
 	uint16_t clientID = 0;
@@ -339,16 +336,6 @@ public:
 	uint16_t rotateTo = 0;
 
 	uint32_t border_group = 0;
-	uint32_t pattern_width = 0;
-	uint32_t pattern_height = 0;
-	uint32_t pattern_depth = 0;
-	uint32_t layers = 0;
-	uint32_t width = 0;
-	uint32_t height = 0;
-	uint32_t sprite_id = 0;
-	uint32_t loop_count = 0;
-	int32_t start_frame = 0;
-	uint32_t patternWidth = 0;
 	uint32_t charges = 0;
 
 	std::string name;
@@ -367,7 +354,6 @@ public:
 	// flag set to false)
 	bool has_raw = false;
 	bool in_other_tileset = false;
-	bool async_animation = false;
 	bool has_equivalent = false; // True if any item has this as ground_equivalent
 	bool wall_hate_me = false; // (For wallbrushes, regard this as not part of the wall)
 	bool client_chargeable = false;
@@ -411,7 +397,6 @@ public:
 	bool forceUse = false;
 	bool hasHeight = false;
 	bool walkStack = false;
-	bool spriteInfo = false;
 	bool noMoveAnimation = false;
 
 	BorderType border_alignment = BORDER_NONE;
@@ -429,17 +414,17 @@ public:
 	void clear();
 
 	uint16_t getMinID() const noexcept {
-		return 100;
+		return firstThingId(ThingCategory::Item);
 	}
 	uint16_t getMaxID() const noexcept {
 		return maxItemId;
 	}
 	ItemType &getItemType(uint16_t id);
 	std::shared_ptr<ItemType> getRawItemType(uint16_t id);
-	std::shared_ptr<ItemType> getItemByClient(uint8_t datCategory, uint16_t clientId);
+	std::shared_ptr<ItemType> getItemByClient(ThingCategory category, uint16_t clientId);
 
-	static uint32_t packClientKey(uint8_t datCategory, uint16_t clientId) {
-		return (static_cast<uint32_t>(datCategory) << 16) | clientId;
+	static uint32_t packClientKey(ThingCategory category, uint16_t clientId) {
+		return (static_cast<uint32_t>(category) << 16) | clientId;
 	}
 
 	bool isValidID(uint16_t id) const;
@@ -458,14 +443,12 @@ public:
 	uint32_t BuildNumber;
 
 protected:
-	bool loadGroupByOtbVersion(const std::shared_ptr<ItemType> &item, wxArrayString &warnings) const;
+	bool applyItemGroup(const std::shared_ptr<ItemType> &item, wxArrayString &warnings) const;
 
-	bool loadFlagsByOtbVersion(const std::shared_ptr<ItemType> &item, BinaryNode* itemNode) const;
+	bool loadItemFlags(const std::shared_ptr<ItemType> &item, BinaryNode* itemNode) const;
 
 	bool handleAttributes(const std::shared_ptr<ItemType> &item, uint8_t &attribute, uint16_t &datalen, BinaryNode* itemNode, wxString &error, wxArrayString &warnings);
-	bool loadAttributesByOtbVersion(const std::shared_ptr<ItemType> &item, BinaryNode* itemNode, wxString &error, wxArrayString &warnings);
-
-	bool loadFromOtb(BinaryNode* itemNode, wxString &error, wxArrayString &warnings);
+	bool loadItemAttributes(const std::shared_ptr<ItemType> &item, BinaryNode* itemNode, wxString &error, wxArrayString &warnings);
 
 	void bindItemAppearance(const std::shared_ptr<ItemType> &item);
 	void indexClientLookup(const std::shared_ptr<ItemType> &item);
@@ -475,11 +458,6 @@ protected:
 	ItemMap items;
 	std::unordered_map<uint32_t, uint16_t> reverseItemMap;
 
-	// Count of GameSprite types
-	uint16_t item_count = 0;
-	uint16_t effect_count = 0;
-	uint16_t monster_count = 0;
-	uint16_t distance_count = 0;
 	uint16_t maxItemId = 0;
 
 	ItemType dummy;

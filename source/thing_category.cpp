@@ -47,24 +47,19 @@ const std::vector<CategoryDefinition>& buildNativeCategories() {
 } // namespace
 
 const std::vector<CategoryDefinition>& nativeCategories() {
-	return buildNativeCategories();
+	const auto& cats = buildNativeCategories();
+	ASSERT(cats.size() == static_cast<size_t>(ThingCategory::Last));
+	ASSERT(cats[0].id == 0 && cats[0].firstClientId == 100 && !cats[0].usesSpriteIdPacking);
+	ASSERT(cats[0].isItemFamily);
+	return cats;
 }
 
 const CategoryDefinition* findCategory(uint8_t id) {
 	const auto& cats = nativeCategories();
-	if (id >= cats.size()) {
+	if (id >= cats.size() || cats[id].id != id) {
 		return nullptr;
 	}
-	// ids are dense 0..N-1 in declaration order
-	if (cats[id].id == id) {
-		return &cats[id];
-	}
-	for (const auto& def : cats) {
-		if (def.id == id) {
-			return &def;
-		}
-	}
-	return nullptr;
+	return &cats[id];
 }
 
 const CategoryDefinition* findCategory(ThingCategory category) {

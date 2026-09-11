@@ -38,7 +38,7 @@ bool ItemType::isFloorChange() const noexcept {
 
 int ItemType::spriteSpaceKey() const {
 	const uint16_t localId = clientID != 0 ? clientID : id;
-	return thingSpriteSpaceKey(static_cast<ThingCategory>(datCategory), localId);
+	return thingSpriteSpaceKey(category(), localId);
 }
 
 ItemDatabase::~ItemDatabase() {
@@ -57,8 +57,7 @@ void ItemDatabase::clear() {
 	reverseItemMap.clear();
 }
 
-// Native assets (OTB flags for wire OTB 3.59).
-bool ItemDatabase::loadGroupByOtbVersion(const std::shared_ptr<ItemType> &item, wxArrayString &warnings) const {
+bool ItemDatabase::applyItemGroup(const std::shared_ptr<ItemType> &item, wxArrayString &warnings) const {
 	switch (item->group) {
 		case ITEM_GROUP_NONE:
 		case ITEM_GROUP_GROUND:
@@ -69,29 +68,13 @@ bool ItemDatabase::loadGroupByOtbVersion(const std::shared_ptr<ItemType> &item, 
 		case ITEM_GROUP_ARMOR:
 		case ITEM_GROUP_WRITEABLE:
 		case ITEM_GROUP_KEY:
-			break;
 		case ITEM_GROUP_DOOR:
-			if (MajorVersion < 3) {
-				item->type = ITEM_TYPE_DOOR;
-			}
+		case ITEM_GROUP_RUNE:
+		case ITEM_GROUP_TELEPORT:
+		case ITEM_GROUP_MAGICFIELD:
 			break;
 		case ITEM_GROUP_CONTAINER:
 			item->type = ITEM_TYPE_CONTAINER;
-			break;
-		case ITEM_GROUP_RUNE:
-			if (MajorVersion < 3) {
-				item->client_chargeable = true;
-			}
-			break;
-		case ITEM_GROUP_TELEPORT:
-			if (MajorVersion < 3) {
-				item->type = ITEM_TYPE_TELEPORT;
-			}
-			break;
-		case ITEM_GROUP_MAGICFIELD:
-			if (MajorVersion < 3) {
-				item->type = ITEM_TYPE_MAGICFIELD;
-			}
 			break;
 		default:
 			warnings.push_back("Unknown item group declaration");
@@ -101,7 +84,7 @@ bool ItemDatabase::loadGroupByOtbVersion(const std::shared_ptr<ItemType> &item, 
 	return true;
 }
 
-bool ItemDatabase::loadFlagsByOtbVersion(const std::shared_ptr<ItemType> &item, BinaryNode* itemNode) const {
+bool ItemDatabase::loadItemFlags(const std::shared_ptr<ItemType> &item, BinaryNode* itemNode) const {
 	uint32_t flags;
 	if (itemNode->getU32(flags)) {
 		item->unpassable = ((flags & FLAG_UNPASSABLE) == FLAG_UNPASSABLE);
@@ -126,10 +109,8 @@ bool ItemDatabase::loadFlagsByOtbVersion(const std::shared_ptr<ItemType> &item, 
 		item->allowDistRead = ((flags & FLAG_ALLOWDISTREAD) == FLAG_ALLOWDISTREAD);
 		item->rotable = ((flags & FLAG_ROTABLE) == FLAG_ROTABLE);
 		item->canReadText = ((flags & FLAG_READABLE) == FLAG_READABLE);
-		if (MajorVersion == 3) {
-			item->client_chargeable = ((flags & FLAG_CLIENTCHARGES) == FLAG_CLIENTCHARGES);
-			item->ignoreLook = ((flags & FLAG_IGNORE_LOOK) == FLAG_IGNORE_LOOK);
-		}
+		item->client_chargeable = ((flags & FLAG_CLIENTCHARGES) == FLAG_CLIENTCHARGES);
+		item->ignoreLook = ((flags & FLAG_IGNORE_LOOK) == FLAG_IGNORE_LOOK);
 	}
 
 	return true;
@@ -179,11 +160,11 @@ bool ItemDatabase::handleAttributes(const std::shared_ptr<ItemType> &item, uint8
 			if (datalen > 1) {
 				itemNode->skip(datalen - 1);
 			}
-			if (category >= static_cast<uint8_t>(ThingCategory::Last) || !findCategory(category)) {
+			const ThingCategory resolved = resolveThingCategory(category);
+			if (static_cast<uint8_t>(resolved) != category) {
 				warnings.push_back(wxString::Format("items.otb: Unknown datCategory %u for item %u, defaulting to Item", category, item->id));
-				category = static_cast<uint8_t>(ThingCategory::Item);
 			}
-			item->datCategory = category;
+			item->datCategory = static_cast<uint8_t>(resolved);
 			break;
 		}
 
@@ -230,136 +211,6 @@ bool ItemDatabase::handleAttributes(const std::shared_ptr<ItemType> &item, uint8
 			break;
 		}
 
-		case ITEM_ATTR_NAME: {
-			if (MajorVersion != 1) {
-				break;
-			}
-
-			if (datalen >= 128) {
-				warnings.push_back("items.otb: Unexpected data length of item name block (Should be 128 bytes)");
-				break;
-			}
-
-			uint8_t name[128];
-			memset(&name, 0, 128);
-
-			if (!itemNode->getRAW(name, datalen)) {
-				warnings.push_back("Invalid item type property (6)");
-				break;
-			}
-			item->name = (char*)name;
-			break;
-		}
-
-		case ITEM_ATTR_DESCR: {
-			if (MajorVersion != 1) {
-				break;
-			}
-
-			if (datalen >= 128) {
-				warnings.push_back("items.otb: Unexpected data length of item descr block (Should be 128 bytes)");
-				break;
-			}
-
-			uint8_t description[128];
-			memset(&description, 0, 128);
-
-			if (!itemNode->getRAW(description, datalen)) {
-				warnings.push_back("Invalid item type property (7)");
-				break;
-			}
-
-			item->description = (char*)description;
-			break;
-		}
-
-		case ITEM_ATTR_MAXITEMS: {
-			if (MajorVersion != 1) {
-				break;
-			}
-
-			if (datalen != sizeof(unsigned short)) {
-				warnings.push_back("items.otb: Unexpected data length of item volume block (Should be 2 bytes)");
-				break;
-			}
-
-			if (!itemNode->getU16(item->volume)) {
-				warnings.push_back("Invalid item type property (8)");
-			}
-			break;
-		}
-
-		case ITEM_ATTR_WEIGHT: {
-			if (MajorVersion != 1) {
-				break;
-			}
-
-			if (datalen != sizeof(double)) {
-				warnings.push_back("items.otb: Unexpected data length of item weight block (Should be 8 bytes)");
-				break;
-			}
-
-			uint8_t weight[sizeof(double)];
-			if (!itemNode->getRAW(weight, sizeof(double))) {
-				warnings.push_back("Invalid item type property (7)");
-				break;
-			}
-
-			double actualWeight;
-			memcpy(&actualWeight, weight, sizeof(actualWeight));
-
-			item->weight = actualWeight;
-			break;
-		}
-
-		case ITEM_ATTR_ROTATETO: {
-			if (MajorVersion != 1) {
-				break;
-			}
-
-			if (datalen != sizeof(unsigned short)) {
-				warnings.push_back("items.otb: Unexpected data length of item rotateTo block (Should be 2 bytes)");
-				break;
-			}
-
-			uint16_t rotate;
-			if (!itemNode->getU16(rotate)) {
-				warnings.push_back("Invalid item type property (8)");
-				break;
-			}
-
-			item->rotateTo = rotate;
-			break;
-		}
-
-		case ITEM_ATTR_WRITEABLE3: {
-			if (MajorVersion != 1) {
-				break;
-			}
-
-			if (datalen != sizeof(writeableBlock3)) {
-				warnings.push_back("items.otb: Unexpected data length of item toporder block (Should be 1 byte)");
-				break;
-			}
-
-			uint16_t readOnlyID;
-			uint16_t maxTextLen;
-
-			if (!itemNode->getU16(readOnlyID)) {
-				warnings.push_back("Invalid item type property (9)");
-				break;
-			}
-
-			if (!itemNode->getU16(maxTextLen)) {
-				warnings.push_back("Invalid item type property (10)");
-				break;
-			}
-
-			// t->readOnlyId = wb3->readOnlyId;
-			item->maxTextLen = maxTextLen;
-			break;
-		}
-
 		default: {
 			// skip unknown attributes
 			itemNode->skip(datalen);
@@ -371,7 +222,7 @@ bool ItemDatabase::handleAttributes(const std::shared_ptr<ItemType> &item, uint8
 	return true;
 }
 
-bool ItemDatabase::loadAttributesByOtbVersion(const std::shared_ptr<ItemType> &item, BinaryNode* itemNode, wxString &error, wxArrayString &warnings) {
+bool ItemDatabase::loadItemAttributes(const std::shared_ptr<ItemType> &item, BinaryNode* itemNode, wxString &error, wxArrayString &warnings) {
 	uint8_t attribute;
 	while (itemNode->getU8(attribute)) {
 		uint16_t datalen;
@@ -461,15 +312,15 @@ bool ItemDatabase::loadFromOtb(const FileName &datafile, wxString &error, wxArra
 		auto item = std::make_shared<ItemType>();
 		item->group = static_cast<ItemGroup_t>(group);
 
-		if (!loadGroupByOtbVersion(item, warnings)) {
+		if (!applyItemGroup(item, warnings)) {
 			return false;
 		}
 
-		if (!loadFlagsByOtbVersion(item, itemNode)) {
+		if (!loadItemFlags(item, itemNode)) {
 			return false;
 		}
 
-		if (!loadAttributesByOtbVersion(item, itemNode, error, warnings)) {
+		if (!loadItemAttributes(item, itemNode, error, warnings)) {
 			return false;
 		}
 
@@ -596,11 +447,11 @@ std::shared_ptr<ItemType> ItemDatabase::getRawItemType(uint16_t id) {
 	return items[id];
 }
 
-std::shared_ptr<ItemType> ItemDatabase::getItemByClient(uint8_t datCategory, uint16_t clientId) {
-	if (clientId == 0) {
+std::shared_ptr<ItemType> ItemDatabase::getItemByClient(ThingCategory category, uint16_t clientId) {
+	if (clientId == 0 || category == ThingCategory::Invalid || category == ThingCategory::Last) {
 		return nullptr;
 	}
-	const auto it = reverseItemMap.find(packClientKey(datCategory, clientId));
+	const auto it = reverseItemMap.find(packClientKey(category, clientId));
 	if (it == reverseItemMap.end()) {
 		return nullptr;
 	}
@@ -611,11 +462,8 @@ void ItemDatabase::bindItemAppearance(const std::shared_ptr<ItemType> &item) {
 	if (!item || item->clientID == 0) {
 		return;
 	}
-	auto category = static_cast<ThingCategory>(item->datCategory);
-	if (category == ThingCategory::Invalid || !findCategory(category)) {
-		category = ThingCategory::Item;
-		item->datCategory = static_cast<uint8_t>(category);
-	}
+	const ThingCategory category = item->category();
+	item->datCategory = static_cast<uint8_t>(category);
 	item->sprite = g_gui.gfx.getThingSprite(item->clientID, category);
 }
 
@@ -623,14 +471,14 @@ void ItemDatabase::indexClientLookup(const std::shared_ptr<ItemType> &item) {
 	if (!item || item->clientID == 0) {
 		return;
 	}
-	reverseItemMap[packClientKey(item->datCategory, item->clientID)] = item->id;
+	reverseItemMap[packClientKey(item->category(), item->clientID)] = item->id;
 }
 
 void ItemDatabase::unindexClientLookup(const std::shared_ptr<ItemType> &item) {
 	if (!item || item->clientID == 0) {
 		return;
 	}
-	const uint32_t key = packClientKey(item->datCategory, item->clientID);
+	const uint32_t key = packClientKey(item->category(), item->clientID);
 	const auto it = reverseItemMap.find(key);
 	if (it != reverseItemMap.end() && it->second == item->id) {
 		reverseItemMap.erase(it);

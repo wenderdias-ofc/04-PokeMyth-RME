@@ -6,7 +6,6 @@
 #define RME_CLIENT_VERSION_RUNTIME_H_
 
 #include "client_assets.h"
-#include "dat_format.h"
 #include "thing_category.h"
 
 #include <string>
@@ -26,7 +25,7 @@ struct OTBVersion {
 class ClientVersion {
 public:
 	ClientVersion(ClientVersionID id, std::string name, OTBVersion otb, MapVersionID otbm,
-		uint32_t datSignature, uint32_t sprSignature, DatFormat datFormat);
+		uint32_t datSignature, uint32_t sprSignature);
 
 	ClientVersionID getID() const {
 		return id;
@@ -46,10 +45,6 @@ public:
 	uint32_t getSprSignature() const {
 		return spr_signature;
 	}
-	DatFormat getDatFormat() const {
-		return dat_format;
-	}
-	DatFormat getDatFormatForSignature(uint32_t signature) const;
 
 	static void loadVersions();
 	static ClientVersion* get(ClientVersionID id);
@@ -64,7 +59,6 @@ private:
 	MapVersionID otbm;
 	uint32_t dat_signature;
 	uint32_t spr_signature;
-	DatFormat dat_format;
 
 	static std::vector<ClientVersion*> versions;
 	static ClientVersion* latest;

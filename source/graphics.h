@@ -21,7 +21,6 @@
 #include "outfit.h"
 #include "common.h"
 #include "enums.h"
-#include "dat_format.h"
 #include "filehandle.h"
 #include "thing_category.h"
 
@@ -29,8 +28,6 @@
 #include <array>
 #include <chrono>
 #include <memory>
-
-class ClientVersion;
 
 enum SpriteSize {
 	SPRITE_SIZE_16x16,
@@ -327,25 +324,15 @@ public:
 	void cleanSoftwareSprites();
 
 	Sprite* getSprite(int id);
-	GameSprite* getCreatureSprite(int lookType, ThingCategory category = ThingCategory::Outfit);
+	GameSprite* getCreatureSprite(int lookType, ThingCategory category);
 	GameSprite* getThingSprite(uint16_t id, ThingCategory category);
 	GameSprite* getEditorSprite(int id);
-	// CPU-side decode of classic SPR pixels for cyclopedia/export (RGBA 32x32).
-	// Caller owns returned buffer via unique_ptr; empty on failure.
+	// CPU-side decode of SPR pixels for cyclopedia/export (RGBA 32x32).
 	bool getSpriteRGBAImage(uint32_t spriteId, wxImage &outImage);
-
-	// sprite_space index for a DAT local id (Item unpacked; other sections packed).
-	int spriteSpaceKey(ThingCategory category, uint16_t localId) const;
 
 	long getElapsedTime() const {
 		return (animation_timer->TimeInMicro() / 1000).ToLong();
 	}
-
-	uint16_t getItemSpriteMinID() const noexcept {
-		return 100;
-	}
-	uint16_t getItemSpriteMaxID() const;
-	uint16_t getCreatureSpriteMaxID() const;
 
 	// Get an unused texture id (this is acquired by simply increasing a value starting from 0x10000000)
 	GLuint getFreeTextureID();
@@ -356,20 +343,11 @@ public:
 	// This fills the item / creature adress space
 	bool loadOTFI(const FileName &filename, wxString &error, wxArrayString &warnings);
 	bool loadSpriteMetadata(const FileName &datafile, wxString &error, wxArrayString &warnings);
-	bool loadSpriteMetadataFlags(FileReadHandle &file, GameSprite* sType, wxString &error, wxArrayString &warnings, ThingCategory category = ThingCategory::Item);
+	bool loadSpriteMetadataFlags(FileReadHandle &file, GameSprite* sType, wxString &error, wxArrayString &warnings, ThingCategory category);
 	bool loadThingFrameGroups(FileReadHandle &file, GameSprite* sType, ThingCategory category, wxString &error, wxArrayString &warnings);
 	bool loadSpriteData(const FileName &datafile, wxString &error, wxArrayString &warnings);
 
-	bool loadItemSpriteMetadata(const std::shared_ptr<ItemType> &t, wxString &error, wxArrayString &warnings);
-
 	uint16_t getThingCount(ThingCategory category) const;
-	uint16_t getOutfitCount() const { return getThingCount(ThingCategory::Outfit); }
-	uint16_t getNpcCount() const { return getThingCount(ThingCategory::Npc); }
-	uint16_t getPokemonCount() const { return getThingCount(ThingCategory::Pokemon); }
-	uint16_t getPokemonAddonCount() const { return getThingCount(ThingCategory::PokemonAddon); }
-	uint16_t getPokemonAbilityCount() const { return getThingCount(ThingCategory::PokemonAbility); }
-	uint16_t getEffectCount() const { return getThingCount(ThingCategory::VisualEffect); }
-	uint16_t getMissileCount() const { return getThingCount(ThingCategory::Missile); }
 
 	// Cleans old & unused textures according to config settings
 	void garbageCollection();
@@ -386,9 +364,6 @@ public:
 	}
 	bool hasSpriteTransparency() const {
 		return has_transparency;
-	}
-	void setClientVersion(ClientVersion* version) {
-		client_version = version;
 	}
 
 private:
@@ -408,15 +383,12 @@ private:
 	std::array<uint16_t, static_cast<size_t>(ThingCategory::Last)> thing_counts {};
 	// Local look ids keyed as (category * 1000000) + local_id for packed sections.
 	// Item keeps sprite_space[clientId] for OTB binding; item-family leaves are packed.
-	int packThingKey(ThingCategory category, uint16_t localId) const;
 	void setThingCount(ThingCategory category, uint16_t count);
 	bool otfi_found;
 	bool is_extended;
 	bool has_transparency;
 	bool has_frame_durations;
 	bool has_frame_groups;
-	DatFormat dat_format = DAT_FORMAT_UNKNOWN;
-	ClientVersion* client_version = nullptr;
 	wxFileName metadata_file;
 	wxFileName sprites_file;
 
