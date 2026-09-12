@@ -26,9 +26,6 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from pokemyth_items import parse_items_lua  # noqa: E402
 
-DEFAULT_ITEMS_LUA = (
-    Path(r"C:\PokeTibiaProject\PokeMyth\Game\PokeMyth-Server\data\items\items.lua")
-)
 DEFAULT_WALLS_BRUSH = RME_ROOT / "data" / "materials" / "brushs" / "walls.xml"
 OUTPUT_ROOTS = [
     RME_ROOT / "data" / "materials",
@@ -265,7 +262,7 @@ def main() -> int:
     parser.add_argument(
         "--items-lua",
         type=Path,
-        default=DEFAULT_ITEMS_LUA,
+        required=True,
         help="Path to server items.lua",
     )
     parser.add_argument(

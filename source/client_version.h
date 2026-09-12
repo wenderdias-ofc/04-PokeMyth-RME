@@ -12,7 +12,6 @@
 #include <vector>
 
 enum ClientVersionID {
-	CLIENT_VERSION_NONE = 0,
 	CLIENT_VERSION_333 = rme_wire::ClientVersionId,
 };
 
@@ -24,8 +23,7 @@ struct OTBVersion {
 // Single fixed native client. Not a version marketplace.
 class ClientVersion {
 public:
-	ClientVersion(ClientVersionID id, std::string name, OTBVersion otb, MapVersionID otbm,
-		uint32_t datSignature, uint32_t sprSignature);
+	ClientVersion(ClientVersionID id, std::string name, OTBVersion otb, MapVersionID otbm);
 
 	ClientVersionID getID() const {
 		return id;
@@ -39,17 +37,10 @@ public:
 	MapVersionID getPreferredMapVersionID() const {
 		return otbm;
 	}
-	uint32_t getDatSignature() const {
-		return dat_signature;
-	}
-	uint32_t getSprSignature() const {
-		return spr_signature;
-	}
 
 	static void loadVersions();
 	static ClientVersion* get(ClientVersionID id);
 	static ClientVersion* getLatest();
-	static const std::vector<ClientVersion*> &getAll();
 	static ClientVersion* fromSettings();
 
 private:
@@ -57,8 +48,6 @@ private:
 	std::string name;
 	OTBVersion otb;
 	MapVersionID otbm;
-	uint32_t dat_signature;
-	uint32_t spr_signature;
 
 	static std::vector<ClientVersion*> versions;
 	static ClientVersion* latest;

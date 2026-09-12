@@ -77,11 +77,6 @@ const CategoryDefinition* findCategoryByName(std::string_view name);
 // Count of DAT header U16 sections (all isDatSection entries).
 int nativeDatSectionCount();
 
-inline bool isPokemonFamilyCategory(ThingCategory category) {
-	const CategoryDefinition* def = findCategory(category);
-	return def && def->isPokemonFamily;
-}
-
 inline bool isItemFamilyCategory(ThingCategory category) {
 	const CategoryDefinition* def = findCategory(category);
 	return def && def->isItemFamily;
@@ -89,11 +84,6 @@ inline bool isItemFamilyCategory(ThingCategory category) {
 
 inline bool isItemFamilyLeaf(ThingCategory category) {
 	return isItemFamilyCategory(category) && category != ThingCategory::Item;
-}
-
-inline ThingCategory thingCategoryFromName(std::string_view name) {
-	const CategoryDefinition* def = findCategoryByName(name);
-	return def ? static_cast<ThingCategory>(def->id) : ThingCategory::Item;
 }
 
 // Missing / unknown datCategory is ITEM (0). Maps and OTB entries without

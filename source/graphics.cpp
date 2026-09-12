@@ -180,10 +180,7 @@ static uint32_t TemplateOutfitLookupTable[] = {
 };
 
 GraphicManager::GraphicManager() :
-	otfi_found(false),
-	is_extended(false),
-	has_frame_durations(false),
-	has_frame_groups(false),
+	has_frame_durations(true),
 	loaded_textures(0),
 	lastclean {} {
 	animation_timer = newd wxStopWatch();
@@ -486,11 +483,12 @@ bool GraphicManager::loadEditorSprites() {
 }
 
 // Native DAT/SPR asset path (OTFI + 17-section DAT + SPR).
+// Native 3.33 is always extended (U32 sprite ids) with alpha SPR pixels.
 bool GraphicManager::loadOTFI(const FileName &filename, wxString &error, wxArrayString &warnings) {
 	wxDir dir(filename.GetFullPath());
 	wxString otfi_file;
 
-	otfi_found = false;
+	has_frame_durations = true;
 
 	if (dir.GetFirst(&otfi_file, "*.otfi", wxDIR_FILES)) {
 		wxFileName otfi(filename.GetFullPath(), otfi_file);
@@ -501,26 +499,16 @@ bool GraphicManager::loadOTFI(const FileName &filename, wxString &error, wxArray
 		}
 
 		OTMLNodePtr node = doc->get("DatSpr");
-		is_extended = node->valueAt<bool>("extended");
-		has_transparency = node->valueAt<bool>("transparency");
 		has_frame_durations = node->valueAt<bool>("frame-durations");
-		has_frame_groups = node->valueAt<bool>("frame-groups");
 		std::string metadata = node->valueAt<std::string>("metadata-file", std::string(rme_wire::DefaultAssetStem) + ".dat");
 		std::string sprites = node->valueAt<std::string>("sprites-file", std::string(rme_wire::DefaultAssetStem) + ".spr");
 		metadata_file = wxFileName(filename.GetFullPath(), wxString(metadata));
 		sprites_file = wxFileName(filename.GetFullPath(), wxString(sprites));
-		otfi_found = true;
+		return true;
 	}
 
-	if (!otfi_found) {
-		is_extended = false;
-		has_transparency = false;
-		has_frame_durations = false;
-		has_frame_groups = false;
-		metadata_file = wxFileName(filename.GetFullPath(), wxString(rme_wire::DefaultAssetStem) + ".dat");
-		sprites_file = wxFileName(filename.GetFullPath(), wxString(rme_wire::DefaultAssetStem) + ".spr");
-	}
-
+	metadata_file = wxFileName(filename.GetFullPath(), wxString(rme_wire::DefaultAssetStem) + ".dat");
+	sprites_file = wxFileName(filename.GetFullPath(), wxString(rme_wire::DefaultAssetStem) + ".spr");
 	return true;
 }
 
@@ -575,16 +563,6 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 			return false;
 		}
 		setThingCount(static_cast<ThingCategory>(def.id), sectionMax);
-	}
-
-	if (!otfi_found) {
-		is_extended = true;
-		has_frame_durations = true;
-		has_frame_groups = true;
-		has_transparency = true;
-	} else {
-		is_extended = true;
-		has_transparency = true;
 	}
 
 	for (const auto& def : nativeCategories()) {
@@ -726,13 +704,7 @@ bool GraphicManager::loadThingFrameGroups(FileReadHandle &file, GameSprite* sTyp
 
 		for (uint32_t i = 0; i < groupSprites; ++i) {
 			uint32_t sprite_id = 0;
-			if (is_extended) {
-				file.getU32(sprite_id);
-			} else {
-				uint16_t u16 = 0;
-				file.getU16(u16);
-				sprite_id = u16;
-			}
+			file.getU32(sprite_id);
 
 			if (image_space[sprite_id] == nullptr) {
 				GameSprite::NormalImage* img = newd GameSprite::NormalImage();
@@ -916,19 +888,13 @@ bool GraphicManager::loadSpriteData(const FileName &datafile, wxString &error, w
 	}
 
 	uint32_t total_pics = 0;
-	if (is_extended) {
-		safe_get(U32, total_pics);
-	} else {
-		uint16_t u16 = 0;
-		safe_get(U16, u16);
-		total_pics = u16;
-	}
+	safe_get(U32, total_pics);
 
 	if (!g_settings.getInteger(Config::USE_MEMCACHED_SPRITES)) {
 		spritefile = nstr(datafile.GetFullPath());
 		sprite_file_handle = std::make_unique<FileReadHandle>(spritefile);
 		if (!sprite_file_handle || !sprite_file_handle->isOk()) {
-			error = "Failed to keep open classic sprite file: " + wxstr(spritefile);
+			error = "Failed to keep open sprite file: " + wxstr(spritefile);
 			sprite_file_handle.reset();
 			spritefile.clear();
 			return false;
@@ -982,7 +948,7 @@ bool GraphicManager::loadSpriteData(const FileName &datafile, wxString &error, w
 
 namespace {
 
-uint8_t* decodeClassicSpriteRLE(const uint8_t* buffer, uint16_t bufferSize, bool useAlpha) {
+uint8_t* decodeSpriteRLE(const uint8_t* buffer, uint16_t bufferSize) {
 	const int spriteDataSize = rme::SpritePixelsSize * 4;
 	uint8_t* pixels = newd uint8_t[spriteDataSize];
 	memset(pixels, 0, spriteDataSize);
@@ -999,27 +965,14 @@ uint8_t* decodeClassicSpriteRLE(const uint8_t* buffer, uint16_t bufferSize, bool
 			break;
 		}
 
-		if (useAlpha) {
-			const int bytes = coloredPixels * 4;
-			const int available = static_cast<int>(bufferSize) - read;
-			const int copyBytes = std::min(bytes, std::min(available, spriteDataSize - writePos));
-			if (copyBytes > 0) {
-				memcpy(pixels + writePos, buffer + read, copyBytes);
-			}
-			writePos += coloredPixels * 4;
-			read += bytes;
-		} else {
-			for (int i = 0; i < coloredPixels && writePos + 3 < spriteDataSize; ++i) {
-				if (read + 3 > static_cast<int>(bufferSize)) {
-					break;
-				}
-				pixels[writePos + 0] = buffer[read++];
-				pixels[writePos + 1] = buffer[read++];
-				pixels[writePos + 2] = buffer[read++];
-				pixels[writePos + 3] = 0xFF;
-				writePos += 4;
-			}
+		const int bytes = coloredPixels * 4;
+		const int available = static_cast<int>(bufferSize) - read;
+		const int copyBytes = std::min(bytes, std::min(available, spriteDataSize - writePos));
+		if (copyBytes > 0) {
+			memcpy(pixels + writePos, buffer + read, copyBytes);
 		}
+		writePos += coloredPixels * 4;
+		read += bytes;
 	}
 	return pixels;
 }
@@ -1033,7 +986,7 @@ bool GraphicManager::loadSpriteDump(uint8_t*&target, uint16_t &size, int sprite_
 		return true;
 	}
 
-	// Classic DAT/SPR path: on-demand read from .spr when spritefile is set.
+	// On-demand read from .spr when spritefile is set (native extended SPR).
 	if (!spritefile.empty()) {
 		if (g_settings.getInteger(Config::USE_MEMCACHED_SPRITES)) {
 			return false;
@@ -1049,7 +1002,7 @@ bool GraphicManager::loadSpriteDump(uint8_t*&target, uint16_t &size, int sprite_
 		FileReadHandle &fh = *sprite_file_handle;
 		unloaded = false;
 
-		if (!fh.seek((is_extended ? 4 : 2) + sprite_id * sizeof(uint32_t))) {
+		if (!fh.seek(4 + sprite_id * sizeof(uint32_t))) {
 			return false;
 		}
 
@@ -1065,7 +1018,7 @@ bool GraphicManager::loadSpriteDump(uint8_t*&target, uint16_t &size, int sprite_
 			if (fh.getU16(sprite_size) && sprite_size > 0) {
 				uint8_t* compressed = newd uint8_t[sprite_size];
 				if (fh.getRAW(compressed, sprite_size)) {
-					target = decodeClassicSpriteRLE(compressed, sprite_size, has_transparency);
+					target = decodeSpriteRLE(compressed, sprite_size);
 					size = static_cast<uint16_t>(rme::SpritePixelsSize * 4);
 					delete[] compressed;
 					return target != nullptr;

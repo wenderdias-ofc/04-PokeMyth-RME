@@ -5,21 +5,15 @@
 #include "main.h"
 
 #include "client_version.h"
-#include "gui.h"
-#include "settings.h"
-#include "thing_category.h"
 
 std::vector<ClientVersion*> ClientVersion::versions;
 ClientVersion* ClientVersion::latest = nullptr;
 
-ClientVersion::ClientVersion(ClientVersionID id, std::string name, OTBVersion otb, MapVersionID otbm,
-	uint32_t datSignature, uint32_t sprSignature) :
+ClientVersion::ClientVersion(ClientVersionID id, std::string name, OTBVersion otb, MapVersionID otbm) :
 	id(id),
 	name(std::move(name)),
 	otb(otb),
-	otbm(otbm),
-	dat_signature(datSignature),
-	spr_signature(sprSignature) {
+	otbm(otbm) {
 }
 
 ClientVersion* ClientVersion::get(ClientVersionID id) {
@@ -33,10 +27,6 @@ ClientVersion* ClientVersion::get(ClientVersionID id) {
 
 ClientVersion* ClientVersion::getLatest() {
 	return latest;
-}
-
-const std::vector<ClientVersion*> &ClientVersion::getAll() {
-	return versions;
 }
 
 ClientVersion* ClientVersion::fromSettings() {
@@ -54,9 +44,7 @@ void ClientVersion::loadVersions() {
 		CLIENT_VERSION_333,
 		"Native 3.33",
 		OTBVersion { static_cast<int>(rme_wire::OtbMajor), static_cast<int>(rme_wire::OtbMinor) },
-		MAP_OTBM_NATIVE,
-		rme_wire::DatSignature,
-		rme_wire::SprSignature
+		MAP_OTBM_NATIVE
 	);
 	versions.push_back(latest);
 }

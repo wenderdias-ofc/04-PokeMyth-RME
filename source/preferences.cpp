@@ -20,7 +20,6 @@
 #include "settings.h"
 #include "editor.h"
 #include "client_assets.h"
-#include "client_version.h"
 #include "gui.h"
 
 #include "preferences.h"

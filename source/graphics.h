@@ -362,15 +362,12 @@ public:
 	bool usingClassicSprites() const {
 		return !spritefile.empty();
 	}
-	bool hasSpriteTransparency() const {
-		return has_transparency;
-	}
 
 private:
 	bool unloaded;
 	// This is used if memcaching is NOT on
 	std::string spritefile;
-	// Persistent SPR handle for classic path (avoid fopen per sprite).
+	// Persistent SPR handle (avoid fopen per sprite).
 	std::unique_ptr<FileReadHandle> sprite_file_handle;
 	bool loadSpriteDump(uint8_t*&target, uint16_t &size, int sprite_id);
 
@@ -384,11 +381,7 @@ private:
 	// Local look ids keyed as (category * 1000000) + local_id for packed sections.
 	// Item keeps sprite_space[clientId] for OTB binding; item-family leaves are packed.
 	void setThingCount(ThingCategory category, uint16_t count);
-	bool otfi_found;
-	bool is_extended;
-	bool has_transparency;
 	bool has_frame_durations;
-	bool has_frame_groups;
 	wxFileName metadata_file;
 	wxFileName sprites_file;
 
