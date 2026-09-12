@@ -544,7 +544,7 @@
 			<item id="23816"/>
 			<item fromid="24331" toid="24332"/>
 			<item id="27670"/>
-			<item id="41673"/>
+			<item fromid="41673" toid="41678"/>
 		</items>
 	</tileset>
 </materials>

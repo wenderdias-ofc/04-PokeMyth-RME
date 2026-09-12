@@ -22,12 +22,12 @@
 			<brush name="wood wall"/>
 			<brush name="plant wall"/>
 			<brush name="plant wall2"/>
+			<brush name="brick wall arch"/>
+			<brush name="plaster wall arch"/>
 			<brush name="croft wall"/>
-			<brush name="bridge"/>
 			<brush name="alabaster wall"/>
 			<brush name="stone wall2"/>
 			<brush name="metal wall"/>
-			<brush name="paravent"/>
 			<brush name="lava wall"/>
 			<brush name="bamboo wall"/>
 			<brush name="grass wall"/>
@@ -42,7 +42,6 @@
 			<brush name="dark framework wall"/>
 			<brush name="stone wall5"/>
 			<brush name="blue palisade"/>
-			<brush name="stone"/>
 			<brush name="timber wall"/>
 			<brush name="light desert wall"/>
 			<brush name="dark desert wall"/>

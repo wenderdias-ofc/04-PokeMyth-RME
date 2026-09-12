@@ -794,7 +794,6 @@
 			<door id="7723" type="quest" open="false"/>
 			<door id="7724" type="quest" open="true"/>
 			<door id="7727" type="magic" open="false"/>
-			<door id="7728" type="magic" open="true"/>
 		</wall>
 		<wall type="vertical">
 			<item id="7645" chance="1"/>
@@ -1053,7 +1052,6 @@
 			<door id="8256" type="locked" open="true"/>
 			<door id="8263" type="quest" open="false"/>
 			<door id="8264" type="quest" open="true"/>
-			<door id="8259" type="magic" open="false"/>
 			<door id="8260" type="magic" open="true"/>
 			<door id="8274" type="window"/>
 		</wall>

@@ -1177,7 +1177,6 @@
 	</brush>
 	<brush name="earth floor (tiny)" type="carpet" server_lookid="1095">
 		<carpet align="n" id="1091"/>
-		<carpet align="e" id="1094"/>
 		<carpet align="s" id="1093"/>
 		<carpet align="w" id="1092"/>
 		<carpet align="cnw" id="1095"/>
@@ -3018,9 +3017,6 @@
 		<alternate>
 			<item id="7732" chance="10"/>
 		</alternate>
-		<alternate>
-			<item id="7729" chance="10"/>
-		</alternate>
 	</brush>
 	<brush name="earth hole - empty" type="doodad" server_lookid="7734" draggable="true" on_blocking="true" thickness="10/10">
 		<alternate>
@@ -3057,18 +3053,12 @@
 			</tile>
 		</composite>
 	</brush>
-	<brush name="cave entrance1" type="doodad" server_lookid="7181" draggable="true" on_blocking="true" thickness="10/10">
-		<alternate>
-			<item id="7181" chance="10"/>
-		</alternate>
+	<brush name="cave entrance1" type="doodad" server_lookid="7477" draggable="true" on_blocking="true" thickness="10/10">
 		<alternate>
 			<item id="7477" chance="10"/>
 		</alternate>
 	</brush>
-	<brush name="cave entrance2" type="doodad" server_lookid="7182" draggable="true" on_blocking="true" thickness="10/10">
-		<alternate>
-			<item id="7182" chance="10"/>
-		</alternate>
+	<brush name="cave entrance2" type="doodad" server_lookid="7478" draggable="true" on_blocking="true" thickness="10/10">
 		<alternate>
 			<item id="7478" chance="10"/>
 		</alternate>
@@ -3665,9 +3655,6 @@
 				<tile x="0" y="0">
 					<item id="1932"/>
 				</tile>
-				<tile x="0" y="1">
-					<item id="1934"/>
-				</tile>
 				<tile x="1" y="0">
 					<item id="1933"/>
 				</tile>
@@ -3680,9 +3667,6 @@
 			<composite chance="10">
 				<tile x="0" y="0">
 					<item id="1936"/>
-				</tile>
-				<tile x="0" y="1">
-					<item id="1938"/>
 				</tile>
 				<tile x="1" y="0">
 					<item id="1937"/>
@@ -3699,9 +3683,6 @@
 				<tile x="0" y="0">
 					<item id="1936"/>
 				</tile>
-				<tile x="0" y="1">
-					<item id="1938"/>
-				</tile>
 				<tile x="1" y="0">
 					<item id="1937"/>
 				</tile>
@@ -3714,9 +3695,6 @@
 			<composite chance="10">
 				<tile x="0" y="0">
 					<item id="1932"/>
-				</tile>
-				<tile x="0" y="1">
-					<item id="1934"/>
 				</tile>
 				<tile x="1" y="0">
 					<item id="1933"/>
@@ -5484,10 +5462,7 @@
 			</tile>
 		</composite>
 	</brush>
-	<brush name="cave enter" type="doodad" server_lookid="7182" draggable="true" on_blocking="true" thickness="10/10">
-		<alternate>
-			<item id="7182" chance="10"/>
-		</alternate>
+	<brush name="cave enter" type="doodad" server_lookid="7478" draggable="true" on_blocking="true" thickness="10/10">
 		<alternate>
 			<item id="7478" chance="10"/>
 		</alternate>
@@ -5500,10 +5475,7 @@
 			<item id="7479" chance="10"/>
 		</alternate>
 	</brush>
-	<brush name="cave enter3" type="doodad" server_lookid="7181" draggable="true" on_blocking="true" thickness="10/10">
-		<alternate>
-			<item id="7181" chance="10"/>
-		</alternate>
+	<brush name="cave enter3" type="doodad" server_lookid="7477" draggable="true" on_blocking="true" thickness="10/10">
 		<alternate>
 			<item id="7477" chance="10"/>
 		</alternate>
@@ -5764,9 +5736,6 @@
 			</tile>
 			<tile x="-2" y="-1">
 				<item id="915"/>
-			</tile>
-			<tile x="-1" y="-1">
-				<item id="7942"/>
 			</tile>
 			<tile x="0" y="-1">
 				<item id="7944"/>

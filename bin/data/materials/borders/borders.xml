@@ -834,7 +834,6 @@
 	</border>
 	<border id="132">
 		<borderitem edge="n" item="1091"/>
-		<borderitem edge="e" item="1094"/>
 		<borderitem edge="s" item="1093"/>
 		<borderitem edge="w" item="1092"/>
 		<borderitem edge="cnw" item="1095"/>
