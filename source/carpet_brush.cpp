@@ -90,10 +90,8 @@ bool CarpetBrush::load(pugi::xml_node node, wxArrayString &warnings) {
 
 			auto type = g_items.getRawItemType(id);
 			if (!type) {
-				warnings.push_back("There is no itemtype with id " + std::to_string(id));
 				continue;
 			} else if (type->brush && type->brush != this) {
-				warnings.push_back("Itemtype id " + std::to_string(id) + " already has a brush");
 				continue;
 			}
 
@@ -119,11 +117,9 @@ bool CarpetBrush::load(pugi::xml_node node, wxArrayString &warnings) {
 			uint16_t id = attribute.as_uint();
 			auto type = g_items.getRawItemType(id);
 			if (!type) {
-				warnings.push_back("There is no itemtype with id " + std::to_string(id));
-				return false;
+				continue;
 			} else if (type->brush && type->brush != this) {
-				warnings.push_back("Itemtype id " + std::to_string(id) + " already has a brush");
-				return false;
+				continue;
 			}
 
 			type->isCarpet = true;

@@ -90,7 +90,7 @@ bool AutoBorder::load(pugi::xml_node node, wxArrayString &warnings, GroundBrush*
 
 		auto type = g_items.getRawItemType(itemid);
 		if (!type) {
-			warnings.push_back("Invalid item ID " + std::to_string(itemid) + " for border " + std::to_string(id));
+			// PokeMyth item sets omit many classic Tibia IDs; skip the sprite.
 			continue;
 		}
 
@@ -100,7 +100,9 @@ bool AutoBorder::load(pugi::xml_node node, wxArrayString &warnings, GroundBrush*
 			type->brush = owner;
 
 			auto type2 = g_items.getRawItemType(ground_equivalent);
-			type2->has_equivalent = type2->id != 0;
+			if (type2) {
+				type2->has_equivalent = type2->id != 0;
+			}
 		}
 
 		type->alwaysOnBottom = true; // Never-ever place other items under this, will confuse the user something awful.
@@ -176,18 +178,17 @@ bool GroundBrush::load(pugi::xml_node node, wxArrayString &warnings) {
 
 			auto type = g_items.getRawItemType(itemId);
 			if (!type) {
-				warnings.push_back("\nInvalid item id " + std::to_string(itemId));
-				return false;
+				// Missing from PokeMyth OTB — drop this variant, keep the brush.
+				continue;
 			}
 
 			if (!type->isGroundTile()) {
-				warnings.push_back("\nItem " + std::to_string(itemId) + " is not ground item.");
-				return false;
+				// Present but not ITEM_GROUP_GROUND (common after Tibia→PokeMyth remap).
+				continue;
 			}
 
 			if (type->brush && type->brush != this) {
-				warnings.push_back("\nItem " + std::to_string(itemId) + " can not be member of two brushes");
-				return false;
+				continue;
 			}
 
 			type->brush = this;
@@ -209,11 +210,7 @@ bool GroundBrush::load(pugi::xml_node node, wxArrayString &warnings) {
 
 				// Load from inline definition
 				const ItemType &type = g_items.getItemType(ground_equivalent);
-				if (type.id == 0) {
-					warnings.push_back("Invalid id of ground dependency equivalent item.\n");
-					continue;
-				} else if (!type.isGroundTile()) {
-					warnings.push_back("Ground dependency equivalent is not a ground item.\n");
+				if (type.id == 0 || !type.isGroundTile()) {
 					continue;
 				} else if (type.brush && type.brush != this) {
 					warnings.push_back("Ground dependency equivalent does not use the same brush as ground border.\n");
@@ -233,7 +230,6 @@ bool GroundBrush::load(pugi::xml_node node, wxArrayString &warnings) {
 				uint16_t id = attribute.as_uint();
 				auto it = g_brushes.borders.find(id);
 				if (it == g_brushes.borders.end() || !it->second) {
-					warnings.push_back("\nCould not find border id " + std::to_string(id));
 					continue;
 				}
 
@@ -248,16 +244,13 @@ bool GroundBrush::load(pugi::xml_node node, wxArrayString &warnings) {
 
 				uint16_t ground_equivalent = attribute.as_uint();
 				const ItemType &it = g_items.getItemType(ground_equivalent);
-				if (it.id == 0) {
-					warnings.push_back("Invalid id of ground dependency equivalent item.\n");
-				}
-
-				if (!it.isGroundTile()) {
-					warnings.push_back("Ground id " + std::to_string(ground_equivalent) + " dependency equivalent is not a ground item.\n");
+				if (it.id == 0 || !it.isGroundTile()) {
+					continue;
 				}
 
 				if (it.brush && it.brush != this) {
 					warnings.push_back("Ground dependency equivalent does not use the same brush as ground border.\n");
+					continue;
 				}
 
 				autoBorder = newd AutoBorder(0); // Empty id basically
@@ -269,7 +262,6 @@ bool GroundBrush::load(pugi::xml_node node, wxArrayString &warnings) {
 				} else {
 					auto it = g_brushes.borders.find(id);
 					if (it == g_brushes.borders.end() || !it->second) {
-						warnings.push_back("\nCould not find border id " + std::to_string(id));
 						continue;
 					}
 					autoBorder = it->second;
@@ -426,7 +418,7 @@ bool GroundBrush::load(pugi::xml_node node, wxArrayString &warnings) {
 
 								auto type = g_items.getRawItemType(with_id);
 								if (!type) {
-									return false;
+									continue;
 								}
 
 								type->isBorder = true;
@@ -449,7 +441,7 @@ bool GroundBrush::load(pugi::xml_node node, wxArrayString &warnings) {
 								int32_t with_id = attribute.as_int();
 								auto type = g_items.getRawItemType(with_id);
 								if (!type) {
-									return false;
+									continue;
 								}
 
 								type->isBorder = true;

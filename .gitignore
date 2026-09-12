@@ -2,6 +2,8 @@
 bin/*.dll
 bin/*.pdb
 bin/data/materials/materials.db
+**/__pycache__/
+*.py[cod]
 vcproj/Project/obj/
 vcproj/Project/vcpkg_installed/
 vcproj/.vs/
