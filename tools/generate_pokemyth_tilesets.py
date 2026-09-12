@@ -3,19 +3,29 @@
 
 Replaces stock Tibia palette tilesets with PokeMyth-correct ID groupings.
 Writes into data/materials and bin/data/materials under the RME root.
+
+For borders/brushes (the startup Invalid item ID flood), use
+generate_pokemyth_materials.py — that script can also invoke this one.
+See tools/README.md.
 """
 
 from __future__ import annotations
 
 import argparse
 import re
-import shutil
 import xml.sax.saxutils as saxutils
 from collections import defaultdict
 from pathlib import Path
 
+import sys
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 RME_ROOT = SCRIPT_DIR.parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from pokemyth_items import parse_items_lua  # noqa: E402
+
 DEFAULT_ITEMS_LUA = (
     Path(r"C:\PokeTibiaProject\PokeMyth\Game\PokeMyth-Server\data\items\items.lua")
 )
@@ -37,72 +47,6 @@ SIMPLE_SECTION_TILESETS = [
     ("misc", "Misc", "items", "misc"),
     ("structures", "Structures", "doodad_and_raw", "structures"),
 ]
-
-
-def parse_items_lua(path: Path) -> dict[str, dict[int, str]]:
-    """Return {category: {id: name}} using top-level items.lua keys."""
-    text = path.read_text(encoding="utf-8", errors="replace")
-
-    cat_starts: list[tuple[str, int]] = []
-    for m in re.finditer(r"(?m)^\t(\w+)\s*=\s*\{", text):
-        cat_starts.append((m.group(1), m.start()))
-
-    categories: dict[str, dict[int, str]] = {}
-    for i, (name, start) in enumerate(cat_starts):
-        end = cat_starts[i + 1][1] if i + 1 < len(cat_starts) else len(text)
-        block = text[start:end]
-        id_names: dict[int, str] = {}
-        # Walk brace-balanced table entries that start with id= or fromId=
-        pos = 0
-        markers = ("{ id =", "{id =", "{ fromId =", "{fromId =")
-        while True:
-            found = -1
-            for marker in markers:
-                idx = block.find(marker, pos)
-                if idx != -1 and (found == -1 or idx < found):
-                    found = idx
-            if found == -1:
-                break
-            depth = 0
-            j = found
-            while j < len(block):
-                ch = block[j]
-                if ch == "{":
-                    depth += 1
-                elif ch == "}":
-                    depth -= 1
-                    if depth == 0:
-                        j += 1
-                        break
-                j += 1
-            entry = block[found:j]
-            pos = j
-
-            name_m = re.search(r'name\s*=\s*"((?:\\.|[^"\\])*)"', entry)
-            item_name = name_m.group(1) if name_m else ""
-
-            id_m = re.search(r"\bid\s*=\s*(\d+)", entry)
-            from_m = re.search(r"fromId\s*=\s*(\d+)", entry)
-            to_m = re.search(r"toId\s*=\s*(\d+)", entry)
-
-            if id_m:
-                iid = int(id_m.group(1))
-                if iid > 0:
-                    id_names[iid] = item_name
-            elif from_m:
-                a = int(from_m.group(1))
-                b = int(to_m.group(1)) if to_m else a
-                if b < a:
-                    b = a
-                # Safety cap for corrupt ranges
-                if b - a > 50000:
-                    continue
-                for iid in range(a, b + 1):
-                    if iid > 0:
-                        id_names[iid] = item_name
-
-        categories[name] = id_names
-    return categories
 
 
 def compact_ranges(ids: list[int]) -> list[tuple[int, int]]:

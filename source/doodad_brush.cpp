@@ -85,7 +85,6 @@ bool DoodadBrush::loadAlternative(pugi::xml_node node, wxArrayString &warnings, 
 
 			Item* item = Item::Create(childNode);
 			if (!item) {
-				warnings.push_back("Can't create item from doodad item node.");
 				continue;
 			}
 
