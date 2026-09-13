@@ -150,9 +150,6 @@ inline const char* thingCategoryName(ThingCategory category) {
 namespace rme_wire {
 	static constexpr uint16_t ClientVersionId = 333;
 	static constexpr uint32_t DatSignature = 0x504D2433u; // 36-section DAT (hierarchy v1.1)
-	static constexpr uint32_t DatSignatureV37 = 0x504D2533u; // previous 37-section; rejected
-	static constexpr uint32_t DatSignatureV17 = 0x504D1333u; // previous 17-section; rejected
-	static constexpr uint32_t DatSignatureLegacy = 0x504D0333u; // 8-section; rejected
 	static constexpr uint32_t SprSignature = 0x504D5350u;
 	static constexpr uint32_t OtbMajor = 3;
 	static constexpr uint32_t OtbMinor = 59;

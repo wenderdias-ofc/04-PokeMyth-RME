@@ -527,36 +527,6 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 		return false;
 	}
 
-	if (datSignature == rme_wire::DatSignatureLegacy) {
-		error += wxString::Format(
-			"DAT signature 0x%08X is the old 8-section PokeMyth format. Compile a 36-section DAT in Object Builder first (signature 0x%08X). File: %s",
-			rme_wire::DatSignatureLegacy,
-			rme_wire::DatSignature,
-			datafile.GetFullPath()
-		);
-		return false;
-	}
-
-	if (datSignature == rme_wire::DatSignatureV17) {
-		error += wxString::Format(
-			"DAT signature 0x%08X is the previous 17-section PokeMyth format. Compile a 36-section DAT in Object Builder (signature 0x%08X). File: %s",
-			rme_wire::DatSignatureV17,
-			rme_wire::DatSignature,
-			datafile.GetFullPath()
-		);
-		return false;
-	}
-
-	if (datSignature == rme_wire::DatSignatureV37) {
-		error += wxString::Format(
-			"DAT signature 0x%08X is the previous 37-section PokeMyth format. Compile a 36-section DAT in Object Builder (signature 0x%08X). File: %s",
-			rme_wire::DatSignatureV37,
-			rme_wire::DatSignature,
-			datafile.GetFullPath()
-		);
-		return false;
-	}
-
 	if (datSignature != rme_wire::DatSignature) {
 		error += wxString::Format(
 			"DAT signature mismatch for native 3.33: got 0x%08X, expected 0x%08X (%d sections). File: %s",
