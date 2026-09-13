@@ -22,6 +22,10 @@ from pokemyth_categories import (  # noqa: E402
     category_key,
     is_known_dat_category,
 )
+from pokemyth_items import (  # noqa: E402
+    ITEM_ATTR_SERVERID,
+    _read_otb_item_attrs,
+)
 
 HEADER = RME_ROOT / "source" / "thing_category.h"
 REGISTRY = RME_ROOT / "source" / "thing_category.cpp"
@@ -162,6 +166,21 @@ def main() -> int:
 
     if "DatSignatureV17" not in _read(RME_ROOT / "source" / "graphics.cpp"):
         errors.append("graphics.cpp must reject DatSignatureV17 explicitly")
+
+    # Synthetic OTB attrs: server 4242 + datCategory 17 (corpseMega) must not become 0.
+    otb_attrs = struct.pack("<I", 0)
+    otb_attrs += struct.pack("<BH", ITEM_ATTR_SERVERID, 2) + struct.pack("<H", 4242)
+    otb_attrs += struct.pack("<BH", ITEM_ATTR_DATCATEGORY, 1) + struct.pack("<B", 17)
+    server_id, dat_category = _read_otb_item_attrs(otb_attrs)
+    if server_id != 4242 or dat_category != 17:
+        errors.append(f"OTB datCategory 17 rematerialized: server={server_id} cat={dat_category}")
+    if category_key(dat_category or -1) != "corpseMega":
+        errors.append("OTB datCategory 17 must stay corpseMega")
+    for leaf_id in range(17, 38):
+        if not is_known_dat_category(leaf_id):
+            errors.append(f"leaf {leaf_id} should be a known DAT/OTB category")
+        if category_key(leaf_id) != CATEGORY_KEYS[leaf_id]:
+            errors.append(f"leaf {leaf_id} key mismatch")
 
     if errors:
         print("FAIL")
