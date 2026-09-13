@@ -57,7 +57,7 @@ def parse_cpp_enum_last(header: str) -> int:
     return int(match.group(1))
 
 
-def empty_38_section_dat() -> bytes:
+def empty_section_dat() -> bytes:
     header = struct.pack("<I", DAT_SIGNATURE)
     header += struct.pack("<" + "H" * DAT_SECTION_COUNT, *([0] * DAT_SECTION_COUNT))
     return header
@@ -65,7 +65,7 @@ def empty_38_section_dat() -> bytes:
 
 def parse_dat_header(blob: bytes) -> tuple[int, list[int]]:
     if len(blob) < 4 + 2 * DAT_SECTION_COUNT:
-        raise ValueError("DAT too small for 38-section header")
+        raise ValueError("DAT too small for 37-section header")
     signature = struct.unpack_from("<I", blob, 0)[0]
     counts = list(struct.unpack_from("<" + "H" * DAT_SECTION_COUNT, blob, 4))
     return signature, counts
@@ -80,8 +80,12 @@ def main() -> int:
     cpp_sig = parse_cpp_signature(header)
     if cpp_sig != DAT_SIGNATURE:
         errors.append(f"C++ DatSignature 0x{cpp_sig:08X} != 0x{DAT_SIGNATURE:08X}")
-    if f"0x504D2633" not in header:
-        errors.append("thing_category.h must name 0x504D2633")
+    if "0x504D2533" not in header:
+        errors.append("thing_category.h must name 0x504D2533")
+    if "0x504D2633" in header:
+        errors.append("thing_category.h must not keep replaced 38-section 0x504D2633")
+    if "corpseMega" in header or "corpseMega" in registry or "CorpseMega" in header:
+        errors.append("corpseMega must not be a wire id")
     if "DatSignatureV17" not in header or "0x504D1333" not in header:
         errors.append("thing_category.h must keep rejected 17-section DatSignatureV17")
     if hex(DAT_SIGNATURE_LEGACY)[2:].upper() not in header.upper() and "0x504D0333" not in header:
@@ -120,7 +124,6 @@ def main() -> int:
 
     leaves = CATEGORY_KEYS[17:]
     expected_leaves = (
-        "corpseMega",
         "corpseAlolan",
         "corpseGalarian",
         "corpseHisuian",
@@ -143,40 +146,40 @@ def main() -> int:
         "missilePokeball",
     )
     if leaves != expected_leaves:
-        errors.append(f"ids 17–37 keys drifted: {leaves}")
+        errors.append(f"ids 17–36 keys drifted: {leaves}")
 
-    if category_key(0) != "item" or category_key(37) != "missilePokeball":
+    if category_key(0) != "item" or category_key(36) != "missilePokeball":
         errors.append("category_key lookup failed")
-    if is_known_dat_category(17) is False or is_known_dat_category(38) is True:
+    if is_known_dat_category(17) is False or is_known_dat_category(37) is True:
         errors.append("is_known_dat_category bounds failed")
 
     if f"ITEM_ATTR_DATCATEGORY = {ITEM_ATTR_DATCATEGORY}" not in items_py and "0x2E" not in items_py:
         errors.append("pokemyth_items.py must be aware of ITEM_ATTR_DATCATEGORY 0x2E")
 
-    blob = empty_38_section_dat()
+    blob = empty_section_dat()
     if len(blob) != 4 + 2 * DAT_SECTION_COUNT:
-        errors.append(f"empty 38-section DAT size {len(blob)} != {4 + 2 * DAT_SECTION_COUNT}")
+        errors.append(f"empty 37-section DAT size {len(blob)} != {4 + 2 * DAT_SECTION_COUNT}")
     signature, counts = parse_dat_header(blob)
     if signature != DAT_SIGNATURE:
         errors.append("fixture signature mismatch")
     if counts != [0] * DAT_SECTION_COUNT:
-        errors.append("empty leaves must serialize as 38 zero U16 counts")
+        errors.append("empty leaves must serialize as 37 zero U16 counts")
     if signature == DAT_SIGNATURE_V17 or signature == DAT_SIGNATURE_LEGACY:
         errors.append("fixture used a rejected signature")
 
     if "DatSignatureV17" not in _read(RME_ROOT / "source" / "graphics.cpp"):
         errors.append("graphics.cpp must reject DatSignatureV17 explicitly")
 
-    # Synthetic OTB attrs: server 4242 + datCategory 17 (corpseMega) must not become 0.
+    # Synthetic OTB attrs: server 4242 + datCategory 17 (corpseAlolan) must not become 0.
     otb_attrs = struct.pack("<I", 0)
     otb_attrs += struct.pack("<BH", ITEM_ATTR_SERVERID, 2) + struct.pack("<H", 4242)
     otb_attrs += struct.pack("<BH", ITEM_ATTR_DATCATEGORY, 1) + struct.pack("<B", 17)
     server_id, dat_category = _read_otb_item_attrs(otb_attrs)
     if server_id != 4242 or dat_category != 17:
         errors.append(f"OTB datCategory 17 rematerialized: server={server_id} cat={dat_category}")
-    if category_key(dat_category or -1) != "corpseMega":
-        errors.append("OTB datCategory 17 must stay corpseMega")
-    for leaf_id in range(17, 38):
+    if category_key(dat_category or -1) != "corpseAlolan":
+        errors.append("OTB datCategory 17 must stay corpseAlolan")
+    for leaf_id in range(17, 37):
         if not is_known_dat_category(leaf_id):
             errors.append(f"leaf {leaf_id} should be a known DAT/OTB category")
         if category_key(leaf_id) != CATEGORY_KEYS[leaf_id]:

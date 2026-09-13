@@ -12,7 +12,7 @@
 #include <vector>
 
 // Wire order matches ObjectBuilder / OTClient ThingCategory / server LookCategory.
-// Values 0–16 stay fixed; 17–37 are appended empty leaves. Prefer CategoryDefinition.
+// Values 0–16 stay fixed; 17–36 are appended empty leaves. Prefer CategoryDefinition.
 enum class ThingCategory : uint8_t {
 	Item = 0, // lua/OTB: item
 	Outfit = 1, // lua/OTB: outfit
@@ -31,29 +31,28 @@ enum class ThingCategory : uint8_t {
 	PokemonIconFainted = 14, // lua/OTB: pokemonIconFainted
 	EvolveStone = 15, // lua/OTB: evolveStone
 	MegaStone = 16, // lua/OTB: megaStone
-	CorpseMega = 17, // lua/OTB: corpseMega
-	CorpseAlolan = 18, // lua/OTB: corpseAlolan
-	CorpseGalarian = 19, // lua/OTB: corpseGalarian
-	CorpseHisuian = 20, // lua/OTB: corpseHisuian
-	CorpsePaldean = 21, // lua/OTB: corpsePaldean
-	EvolveStoneShiny = 22, // lua/OTB: evolveStoneShiny
-	NatureVegetation = 23, // lua/OTB: natureVegetation
-	NatureWater = 24, // lua/OTB: natureWater
-	NatureTerrain = 25, // lua/OTB: natureTerrain
-	Floor = 26, // lua/OTB: floor
-	Wall = 27, // lua/OTB: wall
-	Door = 28, // lua/OTB: door
-	Window = 29, // lua/OTB: window
-	Decoration = 30, // lua/OTB: decoration
-	Container = 31, // lua/OTB: container
-	Food = 32, // lua/OTB: food
-	Potion = 33, // lua/OTB: potion
-	Held = 34, // lua/OTB: held
-	EffectPokeball = 35, // lua/OTB: effectPokeball
-	MissileMove = 36, // lua/OTB: missileMove
-	MissilePokeball = 37, // lua/OTB: missilePokeball
-	Invalid = 38,
-	Last = 38,
+	CorpseAlolan = 17, // lua/OTB: corpseAlolan
+	CorpseGalarian = 18, // lua/OTB: corpseGalarian
+	CorpseHisuian = 19, // lua/OTB: corpseHisuian
+	CorpsePaldean = 20, // lua/OTB: corpsePaldean
+	EvolveStoneShiny = 21, // lua/OTB: evolveStoneShiny
+	NatureVegetation = 22, // lua/OTB: natureVegetation
+	NatureWater = 23, // lua/OTB: natureWater
+	NatureTerrain = 24, // lua/OTB: natureTerrain
+	Floor = 25, // lua/OTB: floor
+	Wall = 26, // lua/OTB: wall
+	Door = 27, // lua/OTB: door
+	Window = 28, // lua/OTB: window
+	Decoration = 29, // lua/OTB: decoration
+	Container = 30, // lua/OTB: container
+	Food = 31, // lua/OTB: food
+	Potion = 32, // lua/OTB: potion
+	Held = 33, // lua/OTB: held
+	EffectPokeball = 34, // lua/OTB: effectPokeball
+	MissileMove = 35, // lua/OTB: missileMove
+	MissilePokeball = 36, // lua/OTB: missilePokeball
+	Invalid = 37,
+	Last = 37,
 };
 
 enum class CategoryRenderMode : uint8_t {
@@ -109,7 +108,7 @@ inline bool isItemFamilyLeaf(ThingCategory category) {
 
 // Missing / unknown datCategory is ITEM (0). Maps and OTB entries without
 // ITEM_ATTR_DATCATEGORY stay on the unpacked item clientId space.
-// Known ids 17–37 resolve to themselves (no remap onto Item).
+// Known ids 17–36 resolve to themselves (no remap onto Item).
 inline ThingCategory resolveThingCategory(uint8_t id) {
 	const CategoryDefinition* def = findCategory(id);
 	return def ? static_cast<ThingCategory>(def->id) : ThingCategory::Item;
@@ -147,11 +146,11 @@ inline const char* thingCategoryName(ThingCategory category) {
 	return def ? def->name : "Invalid";
 }
 
-// Native wire protocol (OTBM header 2, OTB 3.59, 38-section DAT/SPR).
+// Native wire protocol (OTBM header 2, OTB 3.59, 37-section DAT/SPR).
 // DAT magic: 0x504D ('PM') | section-count byte | 0x33 (client 3.33).
 namespace rme_wire {
 	static constexpr uint16_t ClientVersionId = 333;
-	static constexpr uint32_t DatSignature = 0x504D2633u; // 38-section DAT (hierarchy v1)
+	static constexpr uint32_t DatSignature = 0x504D2533u; // 37-section DAT (hierarchy v1)
 	static constexpr uint32_t DatSignatureV17 = 0x504D1333u; // previous 17-section; rejected
 	static constexpr uint32_t DatSignatureLegacy = 0x504D0333u; // 8-section; rejected
 	static constexpr uint32_t SprSignature = 0x504D5350u;
@@ -168,11 +167,11 @@ namespace rme_wire {
 static_assert(static_cast<uint8_t>(ThingCategory::Item) == 0, "ITEM must be category 0 so missing datCategory stays map-safe");
 static_assert(static_cast<uint8_t>(ThingCategory::CorpseBase) == 8, "item-family leaves start at 8");
 static_assert(static_cast<uint8_t>(ThingCategory::MegaStone) == 16, "stable id 16 stays megaStone");
-static_assert(static_cast<uint8_t>(ThingCategory::CorpseMega) == 17, "hierarchy v1 leaves start at 17");
-static_assert(static_cast<uint8_t>(ThingCategory::MissilePokeball) == 37, "hierarchy v1 leaves end at 37");
-static_assert(static_cast<uint8_t>(ThingCategory::Last) == 38, "native registry is 38 categories");
-static_assert(rme_wire::DatSignature == 0x504D2633u, "native DAT signature");
-static_assert(rme_wire::DatSectionCount == 38, "native DAT has 38 header sections");
+static_assert(static_cast<uint8_t>(ThingCategory::CorpseAlolan) == 17, "hierarchy v1 leaves start at 17");
+static_assert(static_cast<uint8_t>(ThingCategory::MissilePokeball) == 36, "hierarchy v1 leaves end at 36");
+static_assert(static_cast<uint8_t>(ThingCategory::Last) == 37, "native registry is 37 categories");
+static_assert(rme_wire::DatSignature == 0x504D2533u, "native DAT signature");
+static_assert(rme_wire::DatSectionCount == 37, "native DAT has 37 header sections");
 static_assert(rme_wire::ItemAttrDatCategory == 0x2E, "OTB ITEM_ATTR_DATCATEGORY");
 
 #endif
