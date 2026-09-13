@@ -66,11 +66,11 @@ loading. RAW / tileset palettes still expose every named item.
 
 ## DAT / OTB category hierarchy
 
-Native PokeMyth DAT is **36 sections**, signature **`0x504D2433`** only
-(0x504D2533 / 0x504D1333 / 0x504D0333 are rejected). Ids 0–9 are frozen;
-10 is `corpsePokeMyth` … 35 is `missilePokeball`. Empty leaves are 16–35
-(`corpseAlolan` … `missilePokeball`). There is no `corpseRegional` or
-`corpseMega` id. See [docs/category-hierarchy-v1.md](../docs/category-hierarchy-v1.md).
+Native PokeMyth DAT is **36 sections**, signature **`0x504D2433`** only.
+Other DAT signatures are rejected. Ids 0–9 are frozen; 10 is
+`corpsePokeMyth` … 35 is `missilePokeball`. Empty leaves are 16–35
+(`corpseAlolan` … `missilePokeball`). See
+[docs/category-hierarchy-v1.md](../docs/category-hierarchy-v1.md).
 
 Generators filter by **server ID** (and optional OTB group). They do not move
 items between DAT categories. `tools/pokemyth_items.py` recognizes OTB

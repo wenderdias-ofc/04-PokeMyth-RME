@@ -8,15 +8,13 @@ from __future__ import annotations
 
 # 0x504D ('PM') | 0x24 (36 sections) | 0x33 (client 3.33)
 DAT_SIGNATURE = 0x504D2433
-DAT_SIGNATURE_V37 = 0x504D2533
-DAT_SIGNATURE_V17 = 0x504D1333
-DAT_SIGNATURE_LEGACY = 0x504D0333
+# Historical PokeMyth magics — rejected, not readable.
+REJECTED_DAT_SIGNATURES = (0x504D2533, 0x504D1333, 0x504D0333)
 SPR_SIGNATURE = 0x504D5350
 DAT_SECTION_COUNT = 36
 ITEM_ATTR_DATCATEGORY = 0x2E
 
 # Locked wire keys. Ids 0–9 are frozen; 10 corpsePokeMyth … 35 missilePokeball.
-# corpseRegional and corpseMega are not PokeMyth categories.
 CATEGORY_KEYS: tuple[str, ...] = (
     "item",
     "outfit",

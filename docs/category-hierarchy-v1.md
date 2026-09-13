@@ -4,19 +4,15 @@ RME wire contract for native 3.33 DAT/OTB. Same ids as Server / OTClient / Objec
 
 Map OTBM files store **server item IDs only**. This hierarchy is DAT header + OTB `datCategory` metadata. Existing map items are not rematerialized or moved.
 
-There is no `corpseRegional` wire id. There are no mega corpses in PokeMyth (`corpseMega` is not a wire id).
-
 ## Signature
 
-Accepted signature is **`0x504D2433` only**.
+RME reads **`0x504D2433` only** (36-section CategoryNode v1.1). Other DAT signatures are rejected.
 
 | Constant (`rme_wire`) | Value | Meaning |
 | --- | --- | --- |
-| `DatSignature` | `0x504D2433` | Current 36-section DAT (`'PM'` + `0x24` = 36 + `0x33` client 3.33) |
-| `DatSignatureV37` | `0x504D2533` | Previous 37-section DAT — **rejected** |
-| `DatSignatureV17` | `0x504D1333` | Previous 17-section DAT — **rejected** |
-| `DatSignatureLegacy` | `0x504D0333` | Old 8-section DAT — **rejected** |
-| `SprSignature` | `0x504D5350` | SPR (`'PMSP'`) — unchanged |
+| `DatSignature` | `0x504D2433` | Native 36-section DAT (`'PM'` + `0x24` = 36 + `0x33` client 3.33) |
+| `RejectedDatSignatures` | `0x504D2533`, `0x504D1333`, `0x504D0333` | Not readable |
+| `SprSignature` | `0x504D5350` | SPR (`'PMSP'`) |
 | `ItemAttrDatCategory` | `0x2E` | OTB attribute for the wire id below |
 
 DAT header: `U32 signature` then **36** little-endian `U16` section maxima, in id order. Count `0` means an empty leaf (no body). RME loads populated 16–35 sections the same way as other packed leaves.

@@ -22,43 +22,43 @@ std::string toLowerAscii(std::string_view view) {
 // Wire table — ids 0–9 are frozen; 10–35 are the locked v1.1 keys.
 const std::vector<CategoryDefinition>& buildNativeCategories() {
 	static const std::vector<CategoryDefinition> kNative = {
-		// id, name, first, isDat, sprites, anim, dir, otb, packing, pokemonFamily, itemFamily, render, palette, key
-		{0, "Item", 100, true, true, true, false, true, false, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "item"},
-		{1, "Outfit", 1, true, true, true, true, false, true, false, false, CategoryRenderMode::OutfitColorized, CategoryPaletteType::BrowseOnly, "outfit"},
-		{2, "Npc", 1, true, true, true, true, false, true, false, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::CreatureNpc, "npc"},
-		{3, "Pokemon", 1, true, true, true, true, false, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::CreaturePokemon, "pokemon"},
-		{4, "PokemonAddon", 1, true, true, true, true, false, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::BrowseOnly, "pokemonAddon"},
-		{5, "PokemonAbility", 1, true, true, true, true, false, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::BrowseOnly, "pokemonAbility"},
-		{6, "VisualEffect", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Effect, CategoryPaletteType::BrowseOnly, "visualEffect"},
-		{7, "Missile", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Missile, CategoryPaletteType::BrowseOnly, "missile"},
-		{8, "Base", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseBase"},
-		{9, "Shiny", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseShiny"},
-		{10, "PokeMyth", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpsePokeMyth"},
-		{11, "Pokeball", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokeball"},
-		{12, "Alive", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokemonIconAlive"},
-		{13, "Fainted", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokemonIconFainted"},
-		{14, "Stone", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "evolveStone"},
-		{15, "Mega Stone", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "megaStone"},
-		{16, "CorpseAlolan", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseAlolan"},
-		{17, "CorpseGalarian", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseGalarian"},
-		{18, "CorpseHisuian", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseHisuian"},
-		{19, "CorpsePaldean", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpsePaldean"},
-		{20, "EvolveStoneShiny", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "evolveStoneShiny"},
-		{21, "NatureVegetation", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "natureVegetation"},
-		{22, "NatureWater", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "natureWater"},
-		{23, "NatureTerrain", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "natureTerrain"},
-		{24, "Floor", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "floor"},
-		{25, "Wall", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "wall"},
-		{26, "Door", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "door"},
-		{27, "Window", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "window"},
-		{28, "Decoration", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "decoration"},
-		{29, "Container", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "container"},
-		{30, "Food", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "food"},
-		{31, "Potion", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "potion"},
-		{32, "Held", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "held"},
-		{33, "EffectPokeball", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Effect, CategoryPaletteType::BrowseOnly, "effectPokeball"},
-		{34, "MissileMove", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Missile, CategoryPaletteType::BrowseOnly, "missileMove"},
-		{35, "MissilePokeball", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Missile, CategoryPaletteType::BrowseOnly, "missilePokeball"},
+		// id, name, first, dir, packing, itemFamily, render, palette, key
+		{0, "Item", 100, false, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "item"},
+		{1, "Outfit", 1, true, true, false, CategoryRenderMode::OutfitColorized, CategoryPaletteType::BrowseOnly, "outfit"},
+		{2, "Npc", 1, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::CreatureNpc, "npc"},
+		{3, "Pokemon", 1, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::CreaturePokemon, "pokemon"},
+		{4, "PokemonAddon", 1, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::BrowseOnly, "pokemonAddon"},
+		{5, "PokemonAbility", 1, true, true, false, CategoryRenderMode::CreatureLook, CategoryPaletteType::BrowseOnly, "pokemonAbility"},
+		{6, "VisualEffect", 1, false, true, false, CategoryRenderMode::Effect, CategoryPaletteType::BrowseOnly, "visualEffect"},
+		{7, "Missile", 1, false, true, false, CategoryRenderMode::Missile, CategoryPaletteType::BrowseOnly, "missile"},
+		{8, "Base", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseBase"},
+		{9, "Shiny", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseShiny"},
+		{10, "PokeMyth", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpsePokeMyth"},
+		{11, "Pokeball", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokeball"},
+		{12, "Alive", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokemonIconAlive"},
+		{13, "Fainted", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokemonIconFainted"},
+		{14, "Stone", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "evolveStone"},
+		{15, "Mega Stone", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "megaStone"},
+		{16, "CorpseAlolan", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseAlolan"},
+		{17, "CorpseGalarian", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseGalarian"},
+		{18, "CorpseHisuian", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseHisuian"},
+		{19, "CorpsePaldean", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpsePaldean"},
+		{20, "EvolveStoneShiny", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "evolveStoneShiny"},
+		{21, "NatureVegetation", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "natureVegetation"},
+		{22, "NatureWater", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "natureWater"},
+		{23, "NatureTerrain", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "natureTerrain"},
+		{24, "Floor", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "floor"},
+		{25, "Wall", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "wall"},
+		{26, "Door", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "door"},
+		{27, "Window", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "window"},
+		{28, "Decoration", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "decoration"},
+		{29, "Container", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "container"},
+		{30, "Food", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "food"},
+		{31, "Potion", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "potion"},
+		{32, "Held", 1, false, true, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "held"},
+		{33, "EffectPokeball", 1, false, true, false, CategoryRenderMode::Effect, CategoryPaletteType::BrowseOnly, "effectPokeball"},
+		{34, "MissileMove", 1, false, true, false, CategoryRenderMode::Missile, CategoryPaletteType::BrowseOnly, "missileMove"},
+		{35, "MissilePokeball", 1, false, true, false, CategoryRenderMode::Missile, CategoryPaletteType::BrowseOnly, "missilePokeball"},
 	};
 	return kNative;
 }
@@ -72,7 +72,6 @@ const std::vector<CategoryDefinition>& nativeCategories() {
 	ASSERT(cats[0].isItemFamily);
 	for (size_t i = 0; i < cats.size(); ++i) {
 		ASSERT(cats[i].id == static_cast<uint8_t>(i));
-		ASSERT(cats[i].isDatSection);
 	}
 	return cats;
 }
@@ -131,11 +130,5 @@ const CategoryDefinition* findCategoryByName(std::string_view name) {
 }
 
 int nativeDatSectionCount() {
-	int count = 0;
-	for (const auto& def : nativeCategories()) {
-		if (def.isDatSection) {
-			++count;
-		}
-	}
-	return count;
+	return static_cast<int>(nativeCategories().size());
 }

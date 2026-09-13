@@ -75,13 +75,8 @@ struct CategoryDefinition {
 	uint8_t id = 0; // wire index = DAT header order
 	const char* name = "Invalid";
 	uint16_t firstClientId = 1;
-	bool isDatSection = true;
-	bool hasSprites = true;
-	bool hasAnimation = true;
 	bool hasDirection = false;
-	bool usesOtbClientId = false;
 	bool usesSpriteIdPacking = true;
-	bool isPokemonFamily = false; // Pokemon / PokemonAddon / PokemonAbility
 	bool isItemFamily = false; // Item section or item-family DAT leaf (map-placeable)
 	CategoryRenderMode renderMode = CategoryRenderMode::None;
 	CategoryPaletteType paletteType = CategoryPaletteType::None;
@@ -93,7 +88,7 @@ const std::vector<CategoryDefinition>& nativeCategories();
 const CategoryDefinition* findCategory(uint8_t id);
 const CategoryDefinition* findCategory(ThingCategory category);
 const CategoryDefinition* findCategoryByName(std::string_view name);
-// Count of DAT header U16 sections (all isDatSection entries).
+// Count of DAT header U16 sections (every v1.1 leaf is a section).
 int nativeDatSectionCount();
 
 inline bool isItemFamilyCategory(ThingCategory category) {
@@ -147,12 +142,15 @@ inline const char* thingCategoryName(ThingCategory category) {
 
 // Native wire protocol (OTBM header 2, OTB 3.59, 36-section DAT/SPR).
 // DAT magic: 0x504D ('PM') | section-count byte | 0x33 (client 3.33).
+// Only DatSignature is readable. Other historical PokeMyth magics are rejected.
 namespace rme_wire {
 	static constexpr uint16_t ClientVersionId = 333;
 	static constexpr uint32_t DatSignature = 0x504D2433u; // 36-section DAT (hierarchy v1.1)
-	static constexpr uint32_t DatSignatureV37 = 0x504D2533u; // previous 37-section; rejected
-	static constexpr uint32_t DatSignatureV17 = 0x504D1333u; // previous 17-section; rejected
-	static constexpr uint32_t DatSignatureLegacy = 0x504D0333u; // 8-section; rejected
+	static constexpr uint32_t RejectedDatSignatures[] = {
+		0x504D2533u,
+		0x504D1333u,
+		0x504D0333u,
+	};
 	static constexpr uint32_t SprSignature = 0x504D5350u;
 	static constexpr uint32_t OtbMajor = 3;
 	static constexpr uint32_t OtbMinor = 59;
@@ -171,8 +169,19 @@ static_assert(static_cast<uint8_t>(ThingCategory::MegaStone) == 15, "v1.1 id 15 
 static_assert(static_cast<uint8_t>(ThingCategory::CorpseAlolan) == 16, "hierarchy v1.1 empty leaves start at 16");
 static_assert(static_cast<uint8_t>(ThingCategory::MissilePokeball) == 35, "hierarchy v1.1 leaves end at 35");
 static_assert(static_cast<uint8_t>(ThingCategory::Last) == 36, "native registry is 36 categories");
+
+inline bool isRejectedDatSignature(uint32_t signature) {
+	for (uint32_t rejected : rme_wire::RejectedDatSignatures) {
+		if (signature == rejected) {
+			return true;
+		}
+	}
+	return false;
+}
+
 static_assert(rme_wire::DatSignature == 0x504D2433u, "native DAT signature");
 static_assert(rme_wire::DatSectionCount == 36, "native DAT has 36 header sections");
 static_assert(rme_wire::ItemAttrDatCategory == 0x2E, "OTB ITEM_ATTR_DATCATEGORY");
+static_assert(!isRejectedDatSignature(rme_wire::DatSignature), "native signature must not be rejected");
 
 #endif

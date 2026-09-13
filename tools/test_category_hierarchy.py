@@ -16,10 +16,8 @@ from pokemyth_categories import (  # noqa: E402
     CATEGORY_KEYS,
     DAT_SECTION_COUNT,
     DAT_SIGNATURE,
-    DAT_SIGNATURE_LEGACY,
-    DAT_SIGNATURE_V17,
-    DAT_SIGNATURE_V37,
     ITEM_ATTR_DATCATEGORY,
+    REJECTED_DAT_SIGNATURES,
     category_key,
     is_known_dat_category,
 )
@@ -93,12 +91,14 @@ def main() -> int:
         errors.append("corpseMega must not be a wire id")
     if "corpseRegional" in header or "corpseRegional" in registry or "CorpseRegional" in header:
         errors.append("corpseRegional must not be a wire id")
-    if "DatSignatureV37" not in header or "0x504D2533" not in header:
-        errors.append("thing_category.h must keep rejected 37-section DatSignatureV37")
-    if "DatSignatureV17" not in header or "0x504D1333" not in header:
-        errors.append("thing_category.h must keep rejected 17-section DatSignatureV17")
-    if hex(DAT_SIGNATURE_LEGACY)[2:].upper() not in header.upper() and "0x504D0333" not in header:
-        errors.append("thing_category.h must keep rejected 8-section DatSignatureLegacy")
+    for obsolete_name in ("DatSignatureV37", "DatSignatureV17", "DatSignatureLegacy"):
+        if obsolete_name in header:
+            errors.append(f"thing_category.h must not keep named {obsolete_name}")
+    if "RejectedDatSignatures" not in header:
+        errors.append("thing_category.h must keep a minimal RejectedDatSignatures list")
+    for value in REJECTED_DAT_SIGNATURES:
+        if f"0x{value:08X}" not in header.upper():
+            errors.append(f"thing_category.h reject list must include 0x{value:08X}")
 
     last = parse_cpp_enum_last(header)
     if last != DAT_SECTION_COUNT:
@@ -174,18 +174,12 @@ def main() -> int:
         errors.append("fixture signature mismatch")
     if counts != [0] * DAT_SECTION_COUNT:
         errors.append("empty leaves must serialize as 36 zero U16 counts")
-    if signature in (DAT_SIGNATURE_V37, DAT_SIGNATURE_V17, DAT_SIGNATURE_LEGACY):
+    if signature in REJECTED_DAT_SIGNATURES:
         errors.append("fixture used a rejected signature")
-
-    for name, value in (
-        ("DatSignatureV37", DAT_SIGNATURE_V37),
-        ("DatSignatureV17", DAT_SIGNATURE_V17),
-        ("DatSignatureLegacy", DAT_SIGNATURE_LEGACY),
-    ):
-        if name not in graphics:
-            errors.append(f"graphics.cpp must reject {name} explicitly")
-        if f"0x{value:08X}" not in graphics.upper() and name not in graphics:
-            errors.append(f"graphics.cpp must name rejected signature {name}")
+    if "isRejectedDatSignature" not in graphics:
+        errors.append("graphics.cpp must reject via isRejectedDatSignature")
+    if re.search(r"\bDatSignature(V37|V17|Legacy)\b", graphics):
+        errors.append("graphics.cpp must not use obsolete DatSignatureV37/V17/Legacy names")
 
     # Synthetic OTB attrs: server 4242 + datCategory 16 (corpseAlolan) must not become 0.
     otb_attrs = struct.pack("<I", 0)
