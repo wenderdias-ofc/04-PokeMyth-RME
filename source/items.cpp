@@ -160,11 +160,14 @@ bool ItemDatabase::handleAttributes(const std::shared_ptr<ItemType> &item, uint8
 			if (datalen > 1) {
 				itemNode->skip(datalen - 1);
 			}
-			const ThingCategory resolved = resolveThingCategory(category);
-			if (static_cast<uint8_t>(resolved) != category) {
+			const CategoryDefinition* catDef = findCategory(category);
+			if (catDef) {
+				// Known wire id (0–37): keep it so item-family leaves are not rematerialized onto Item.
+				item->datCategory = catDef->id;
+			} else {
 				warnings.push_back(wxString::Format("items.otb: Unknown datCategory %u for item %u, defaulting to Item", category, item->id));
+				item->datCategory = static_cast<uint8_t>(ThingCategory::Item);
 			}
-			item->datCategory = static_cast<uint8_t>(resolved);
 			break;
 		}
 

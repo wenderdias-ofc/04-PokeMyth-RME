@@ -63,3 +63,13 @@ Delete `data/materials/materials.db` and `bin/data/materials/materials.db`
 
 Map files store item IDs, not brush names, so existing PokeMyth maps keep
 loading. RAW / tileset palettes still expose every named item.
+
+## DAT / OTB category hierarchy
+
+Native PokeMyth DAT is **38 sections**, signature **`0x504D2633`**. Ids 0–16 are
+frozen; 17–37 are empty CategoryNode leaves (`corpseMega` … `missilePokeball`).
+See [docs/category-hierarchy-v1.md](../docs/category-hierarchy-v1.md).
+
+Generators filter by **server ID** (and optional OTB group). They do not move
+items between DAT categories. `tools/pokemyth_items.py` recognizes OTB
+`ITEM_ATTR_DATCATEGORY` (`0x2E`) but does not remap unknown ids onto `item`.

@@ -1745,7 +1745,7 @@ void Materials::populateRawBrushes(Tileset* others) {
 }
 
 void Materials::populateItemFamilyTilesets() {
-	// Every item-family leaf (corpse, pokeball, icons, stones) stays on the map palette.
+	// Every item-family leaf (corpses, stones, nature, world, held, …) stays on the map palette.
 	for (int32_t id = 0; id <= g_items.getMaxID(); ++id) {
 		auto type = g_items.getRawItemType(static_cast<uint16_t>(id));
 		if (!type || type->isMetaItem()) {

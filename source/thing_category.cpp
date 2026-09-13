@@ -19,7 +19,7 @@ std::string toLowerAscii(std::string_view view) {
 	return out;
 }
 
-// Wire table for Version 3.33 — order and firstClientId must not change.
+// Wire table — ids 0–16 are frozen; 17–37 are empty DAT leaves (hierarchy v1).
 const std::vector<CategoryDefinition>& buildNativeCategories() {
 	static const std::vector<CategoryDefinition> kNative = {
 		// id, name, first, isDat, sprites, anim, dir, otb, packing, pokemonFamily, itemFamily, render, palette, key
@@ -40,6 +40,27 @@ const std::vector<CategoryDefinition>& buildNativeCategories() {
 		{14, "Fainted", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "pokemonIconFainted"},
 		{15, "Stone", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "evolveStone"},
 		{16, "Mega Stone", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "megaStone"},
+		{17, "CorpseMega", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseMega"},
+		{18, "CorpseAlolan", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseAlolan"},
+		{19, "CorpseGalarian", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseGalarian"},
+		{20, "CorpseHisuian", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpseHisuian"},
+		{21, "CorpsePaldean", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "corpsePaldean"},
+		{22, "EvolveStoneShiny", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "evolveStoneShiny"},
+		{23, "NatureVegetation", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "natureVegetation"},
+		{24, "NatureWater", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "natureWater"},
+		{25, "NatureTerrain", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "natureTerrain"},
+		{26, "Floor", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "floor"},
+		{27, "Wall", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "wall"},
+		{28, "Door", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "door"},
+		{29, "Window", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "window"},
+		{30, "Decoration", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "decoration"},
+		{31, "Container", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "container"},
+		{32, "Food", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "food"},
+		{33, "Potion", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "potion"},
+		{34, "Held", 1, true, true, true, false, true, true, false, true, CategoryRenderMode::Item, CategoryPaletteType::MapItem, "held"},
+		{35, "EffectPokeball", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Effect, CategoryPaletteType::BrowseOnly, "effectPokeball"},
+		{36, "MissileMove", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Missile, CategoryPaletteType::BrowseOnly, "missileMove"},
+		{37, "MissilePokeball", 1, true, true, true, false, false, true, false, false, CategoryRenderMode::Missile, CategoryPaletteType::BrowseOnly, "missilePokeball"},
 	};
 	return kNative;
 }
@@ -51,6 +72,10 @@ const std::vector<CategoryDefinition>& nativeCategories() {
 	ASSERT(cats.size() == static_cast<size_t>(ThingCategory::Last));
 	ASSERT(cats[0].id == 0 && cats[0].firstClientId == 100 && !cats[0].usesSpriteIdPacking);
 	ASSERT(cats[0].isItemFamily);
+	for (size_t i = 0; i < cats.size(); ++i) {
+		ASSERT(cats[i].id == static_cast<uint8_t>(i));
+		ASSERT(cats[i].isDatSection);
+	}
 	return cats;
 }
 

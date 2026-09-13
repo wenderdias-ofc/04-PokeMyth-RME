@@ -19,6 +19,8 @@ ITEM_GROUP_GROUND = 1
 ITEM_GROUP_DEPRECATED = 14
 
 ITEM_ATTR_SERVERID = 0x10
+# OTB ThingCategory wire id (same 0–37 as DAT / CategoryNode hierarchy v1).
+ITEM_ATTR_DATCATEGORY = 0x2E
 
 NODE_START = 0xFE
 NODE_END = 0xFF
@@ -115,10 +117,12 @@ def _unescape_otb(data: bytes) -> bytes:
     return bytes(out)
 
 
-def parse_items_otb(path: Path) -> dict[int, int]:
+def parse_items_otb(path: Path, dat_categories: dict[int, int] | None = None) -> dict[int, int]:
     """Return {server_id: otb_group} for non-deprecated items.
 
     OTB on-disk format matches RME DiskNodeFileReadHandle ('OTBI' ident).
+    When dat_categories is given, also record ITEM_ATTR_DATCATEGORY wire ids
+    (0–37 are CategoryNode hierarchy v1; unknown ids are kept as-is).
     """
     raw = path.read_bytes()
     if len(raw) < 8:
@@ -152,9 +156,11 @@ def parse_items_otb(path: Path) -> dict[int, int]:
         group = payload[0]
         if group == ITEM_GROUP_DEPRECATED:
             continue
-        server_id = _read_otb_server_id(payload[1:])
+        server_id, dat_category = _read_otb_item_attrs(payload[1:])
         if server_id:
             items[server_id] = group
+            if dat_categories is not None and dat_category is not None:
+                dat_categories[server_id] = dat_category
     return items
 
 
@@ -191,13 +197,20 @@ def _collect_top_level_nodes(escaped_interior: bytes) -> list[bytes]:
     return children
 
 
-def _read_otb_server_id(after_group_flags: bytes) -> int:
-    """Parse attributes after the 1-byte group. Flags are 4 bytes then attr stream."""
+def _read_otb_item_attrs(after_group_flags: bytes) -> tuple[int, int | None]:
+    """Parse attributes after the 1-byte group. Flags are 4 bytes then attr stream.
+
+    Returns (server_id, dat_category). dat_category is the CategoryNode wire id
+    when ITEM_ATTR_DATCATEGORY (0x2E) is present; unknown ids are still returned
+    so callers can keep them without remapping onto item (0).
+    """
     if len(after_group_flags) < 4:
-        return 0
+        return 0, None
     data = after_group_flags[4:]  # skip flags u32
     i = 0
     n = len(data)
+    server_id = 0
+    dat_category: int | None = None
     while i + 3 <= n:
         attr = data[i]
         datalen = struct.unpack_from("<H", data, i + 1)[0]
@@ -207,8 +220,10 @@ def _read_otb_server_id(after_group_flags: bytes) -> int:
         chunk = data[i : i + datalen]
         i += datalen
         if attr == ITEM_ATTR_SERVERID and datalen == 2:
-            return struct.unpack_from("<H", chunk)[0]
-    return 0
+            server_id = struct.unpack_from("<H", chunk)[0]
+        elif attr == ITEM_ATTR_DATCATEGORY and datalen >= 1:
+            dat_category = chunk[0]
+    return server_id, dat_category
 
 
 def collect_ids_from_tilesets(tilesets_dir: Path) -> set[int]:
@@ -232,6 +247,7 @@ class ItemCatalog:
 
     id_to_name: dict[int, str] = field(default_factory=dict)
     otb_group: dict[int, int] = field(default_factory=dict)
+    otb_dat_category: dict[int, int] = field(default_factory=dict)
     named_ids: set[int] = field(default_factory=set)
     source: str = ""
     categories: dict[str, dict[int, str]] = field(default_factory=dict)
@@ -279,7 +295,7 @@ def load_catalog(
         sources.append(f"items.lua ({len(cat.named_ids)} named ids)")
 
     if items_otb and items_otb.is_file():
-        cat.otb_group = parse_items_otb(items_otb)
+        cat.otb_group = parse_items_otb(items_otb, cat.otb_dat_category)
         sources.append(f"items.otb ({len(cat.otb_group)} ids, "
                        f"{sum(1 for g in cat.otb_group.values() if g == ITEM_GROUP_GROUND)} ground)")
 

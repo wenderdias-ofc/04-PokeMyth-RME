@@ -482,7 +482,7 @@ bool GraphicManager::loadEditorSprites() {
 	return true;
 }
 
-// Native DAT/SPR asset path (OTFI + 17-section DAT + SPR).
+// Native DAT/SPR asset path (OTFI + 38-section DAT + SPR).
 // Native 3.33 is always extended (U32 sprite ids) with alpha SPR pixels.
 bool GraphicManager::loadOTFI(const FileName &filename, wxString &error, wxArrayString &warnings) {
 	wxDir dir(filename.GetFullPath());
@@ -513,7 +513,7 @@ bool GraphicManager::loadOTFI(const FileName &filename, wxString &error, wxArray
 }
 
 bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &error, wxArrayString &warnings) {
-	// Native DAT: 17 category sections with independent local ids.
+	// Native DAT: 38 category sections with independent local ids.
 	FileReadHandle file(nstr(datafile.GetFullPath()));
 
 	if (!file.isOk()) {
@@ -529,8 +529,18 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 
 	if (datSignature == rme_wire::DatSignatureLegacy) {
 		error += wxString::Format(
-			"DAT signature 0x%08X is the old 8-section PokeMyth format. Compile a 17-section DAT in Object Builder first (signature 0x%08X). File: %s",
+			"DAT signature 0x%08X is the old 8-section PokeMyth format. Compile a 38-section DAT in Object Builder first (signature 0x%08X). File: %s",
 			rme_wire::DatSignatureLegacy,
+			rme_wire::DatSignature,
+			datafile.GetFullPath()
+		);
+		return false;
+	}
+
+	if (datSignature == rme_wire::DatSignatureV17) {
+		error += wxString::Format(
+			"DAT signature 0x%08X is the previous 17-section PokeMyth format. Compile a 38-section DAT in Object Builder (signature 0x%08X). File: %s",
+			rme_wire::DatSignatureV17,
 			rme_wire::DatSignature,
 			datafile.GetFullPath()
 		);
@@ -539,20 +549,21 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 
 	if (datSignature != rme_wire::DatSignature) {
 		error += wxString::Format(
-			"DAT signature mismatch for native 3.33: got 0x%08X, expected 0x%08X (17 sections). File: %s",
+			"DAT signature mismatch for native 3.33: got 0x%08X, expected 0x%08X (%d sections). File: %s",
 			datSignature,
 			rme_wire::DatSignature,
+			rme_wire::DatSectionCount,
 			datafile.GetFullPath()
 		);
 		return false;
 	}
 
 	if (nativeDatSectionCount() != rme_wire::DatSectionCount) {
-		error += "CategoryDefinition registry is not a complete 17-section DAT table";
+		error += wxString::Format("CategoryDefinition registry is not a complete %d-section DAT table", rme_wire::DatSectionCount);
 		return false;
 	}
 
-	// Header: one U16 count per dat-section definition, in registry order (17).
+	// Header: one U16 count per dat-section definition, in registry order (38).
 	for (const auto& def : nativeCategories()) {
 		if (!def.isDatSection) {
 			continue;
