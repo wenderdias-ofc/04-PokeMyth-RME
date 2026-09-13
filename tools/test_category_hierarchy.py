@@ -96,8 +96,9 @@ def main() -> int:
             errors.append(f"thing_category.h must not keep named {obsolete_name}")
     if "RejectedDatSignatures" not in header:
         errors.append("thing_category.h must keep a minimal RejectedDatSignatures list")
+    header_hex = header.upper()
     for value in REJECTED_DAT_SIGNATURES:
-        if f"0x{value:08X}" not in header.upper():
+        if f"{value:08X}" not in header_hex:
             errors.append(f"thing_category.h reject list must include 0x{value:08X}")
 
     last = parse_cpp_enum_last(header)
