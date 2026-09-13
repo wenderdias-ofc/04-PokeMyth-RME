@@ -29,7 +29,7 @@ AboutWindow::AboutWindow(wxWindow* parent) :
 
 	wxString about;
 	about << "PokeMyth map editor based on Remere's Map Editor (RME).\n";
-	about << "Native assets 3.33 / 37-section DAT / OTB 3.59 / OTBM header 2.\n";
+	about << "Native assets 3.33 / 36-section DAT / OTB 3.59 / OTBM header 2.\n";
 	about << "Version " << __W_RME_VERSION__ << " for ";
 	about <<
 #ifdef __WINDOWS__

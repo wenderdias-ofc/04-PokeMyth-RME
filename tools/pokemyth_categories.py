@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""PokeMyth CategoryNode hierarchy v1 — DAT/OTB wire ids.
+"""PokeMyth CategoryNode hierarchy v1.1 — DAT/OTB wire ids.
 
 Must match source/thing_category.h (rme_wire::DatSignature + ThingCategory keys).
 """
 
 from __future__ import annotations
 
-# 0x504D ('PM') | 0x25 (37 sections) | 0x33 (client 3.33)
-DAT_SIGNATURE = 0x504D2533
+# 0x504D ('PM') | 0x24 (36 sections) | 0x33 (client 3.33)
+DAT_SIGNATURE = 0x504D2433
+DAT_SIGNATURE_V37 = 0x504D2533
 DAT_SIGNATURE_V17 = 0x504D1333
 DAT_SIGNATURE_LEGACY = 0x504D0333
 SPR_SIGNATURE = 0x504D5350
-DAT_SECTION_COUNT = 37
+DAT_SECTION_COUNT = 36
 ITEM_ATTR_DATCATEGORY = 0x2E
 
-# Locked wire keys. Ids 0–16 are frozen; 17–36 are empty DAT leaves.
-# corpseMega is not a PokeMyth category.
+# Locked wire keys. Ids 0–9 are frozen; 10 corpsePokeMyth … 35 missilePokeball.
+# corpseRegional and corpseMega are not PokeMyth categories.
 CATEGORY_KEYS: tuple[str, ...] = (
     "item",
     "outfit",
@@ -27,7 +28,6 @@ CATEGORY_KEYS: tuple[str, ...] = (
     "missile",
     "corpseBase",
     "corpseShiny",
-    "corpseRegional",
     "corpsePokeMyth",
     "pokeball",
     "pokemonIconAlive",
@@ -58,9 +58,11 @@ CATEGORY_KEYS: tuple[str, ...] = (
 
 assert len(CATEGORY_KEYS) == DAT_SECTION_COUNT
 assert CATEGORY_KEYS[0] == "item"
-assert CATEGORY_KEYS[16] == "megaStone"
-assert CATEGORY_KEYS[17] == "corpseAlolan"
-assert CATEGORY_KEYS[36] == "missilePokeball"
+assert CATEGORY_KEYS[10] == "corpsePokeMyth"
+assert CATEGORY_KEYS[15] == "megaStone"
+assert CATEGORY_KEYS[16] == "corpseAlolan"
+assert CATEGORY_KEYS[35] == "missilePokeball"
+assert "corpseRegional" not in CATEGORY_KEYS
 assert "corpseMega" not in CATEGORY_KEYS
 
 
