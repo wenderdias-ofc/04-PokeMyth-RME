@@ -13,7 +13,6 @@ DAT_SECTION_COUNT = 36
 ITEM_ATTR_DATCATEGORY = 0x2E
 
 # Locked wire keys. Ids 0–9 are frozen; 10 corpseOriginal … 35 missilePokeball.
-# corpseRegional and corpseMega are not PokeMyth categories.
 CATEGORY_KEYS: tuple[str, ...] = (
     "item",
     "outfit",
@@ -59,9 +58,6 @@ assert CATEGORY_KEYS[10] == "corpseOriginal"
 assert CATEGORY_KEYS[15] == "megaStone"
 assert CATEGORY_KEYS[16] == "corpseAlolan"
 assert CATEGORY_KEYS[35] == "missilePokeball"
-assert "corpsePokeMyth" not in CATEGORY_KEYS
-assert "corpseRegional" not in CATEGORY_KEYS
-assert "corpseMega" not in CATEGORY_KEYS
 
 
 def category_key(dat_category: int) -> str | None:

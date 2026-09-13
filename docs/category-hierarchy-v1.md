@@ -4,8 +4,6 @@ RME wire contract for native 3.33 DAT/OTB. Same ids as Server / OTClient / Objec
 
 Map OTBM files store **server item IDs only**. This hierarchy is DAT header + OTB `datCategory` metadata. Existing map items are not rematerialized or moved.
 
-There is no `corpseRegional` wire id. There are no mega corpses in PokeMyth (`corpseMega` is not a wire id).
-
 ## Signature
 
 Accepted signature is **`0x504D2433` only**. Any other DAT magic is rejected (not loaded).
