@@ -8,22 +8,19 @@ There is no `corpseRegional` wire id. There are no mega corpses in PokeMyth (`co
 
 ## Signature
 
-Accepted signature is **`0x504D2433` only**.
+Accepted signature is **`0x504D2433` only**. Any other DAT magic is rejected (not loaded).
 
 | Constant (`rme_wire`) | Value | Meaning |
 | --- | --- | --- |
-| `DatSignature` | `0x504D2433` | Current 36-section DAT (`'PM'` + `0x24` = 36 + `0x33` client 3.33) |
-| `DatSignatureV37` | `0x504D2533` | Previous 37-section DAT — **rejected** |
-| `DatSignatureV17` | `0x504D1333` | Previous 17-section DAT — **rejected** |
-| `DatSignatureLegacy` | `0x504D0333` | Old 8-section DAT — **rejected** |
-| `SprSignature` | `0x504D5350` | SPR (`'PMSP'`) — unchanged |
+| `DatSignature` | `0x504D2433` | 36-section DAT (`'PM'` + `0x24` = 36 + `0x33` client 3.33) |
+| `SprSignature` | `0x504D5350` | SPR (`'PMSP'`) |
 | `ItemAttrDatCategory` | `0x2E` | OTB attribute for the wire id below |
 
 DAT header: `U32 signature` then **36** little-endian `U16` section maxima, in id order. Count `0` means an empty leaf (no body). RME loads populated 16–35 sections the same way as other packed leaves.
 
 ## Wire ids
 
-Keep **0–9** stable. Id **10** is `corpsePokeMyth`. Empty leaves are **16–35**.
+Keep **0–9** stable. Id **10** is `corpseOriginal`. Empty leaves are **16–35**.
 
 | Id | Key | Notes |
 | ---: | --- | --- |
@@ -37,7 +34,7 @@ Keep **0–9** stable. Id **10** is `corpsePokeMyth`. Empty leaves are **16–35
 | 7 | `missile` | |
 | 8 | `corpseBase` | |
 | 9 | `corpseShiny` | |
-| 10 | `corpsePokeMyth` | |
+| 10 | `corpseOriginal` | |
 | 11 | `pokeball` | |
 | 12 | `pokemonIconAlive` | |
 | 13 | `pokemonIconFainted` | |

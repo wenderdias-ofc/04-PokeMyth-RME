@@ -527,36 +527,6 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 		return false;
 	}
 
-	if (datSignature == rme_wire::DatSignatureLegacy) {
-		error += wxString::Format(
-			"DAT signature 0x%08X is the old 8-section PokeMyth format. Compile a 36-section DAT in Object Builder first (signature 0x%08X). File: %s",
-			rme_wire::DatSignatureLegacy,
-			rme_wire::DatSignature,
-			datafile.GetFullPath()
-		);
-		return false;
-	}
-
-	if (datSignature == rme_wire::DatSignatureV17) {
-		error += wxString::Format(
-			"DAT signature 0x%08X is the previous 17-section PokeMyth format. Compile a 36-section DAT in Object Builder (signature 0x%08X). File: %s",
-			rme_wire::DatSignatureV17,
-			rme_wire::DatSignature,
-			datafile.GetFullPath()
-		);
-		return false;
-	}
-
-	if (datSignature == rme_wire::DatSignatureV37) {
-		error += wxString::Format(
-			"DAT signature 0x%08X is the previous 37-section PokeMyth format. Compile a 36-section DAT in Object Builder (signature 0x%08X). File: %s",
-			rme_wire::DatSignatureV37,
-			rme_wire::DatSignature,
-			datafile.GetFullPath()
-		);
-		return false;
-	}
-
 	if (datSignature != rme_wire::DatSignature) {
 		error += wxString::Format(
 			"DAT signature mismatch for native 3.33: got 0x%08X, expected 0x%08X (%d sections). File: %s",
@@ -573,11 +543,8 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 		return false;
 	}
 
-	// Header: one U16 count per dat-section definition, in registry order (36).
+	// Header: one U16 count per v1.1 leaf, in registry order (36).
 	for (const auto& def : nativeCategories()) {
-		if (!def.isDatSection) {
-			continue;
-		}
 		uint16_t sectionMax = 0;
 		if (!file.getU16(sectionMax)) {
 			error += wxString::Format("Failed to read DAT section count for category %u (%s)", def.id, def.name);
@@ -587,9 +554,6 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 	}
 
 	for (const auto& def : nativeCategories()) {
-		if (!def.isDatSection) {
-			continue;
-		}
 		const auto category = static_cast<ThingCategory>(def.id);
 		const uint16_t maxId = getThingCount(category);
 		const uint16_t firstId = firstThingId(category);
@@ -620,9 +584,6 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 	if (file.tell() != file.size()) {
 		wxString counts;
 		for (const auto& def : nativeCategories()) {
-			if (!def.isDatSection) {
-				continue;
-			}
 			if (!counts.empty()) {
 				counts += " / ";
 			}

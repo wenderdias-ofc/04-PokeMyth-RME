@@ -12,13 +12,11 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 RME_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
+import pokemyth_categories as categories_mod  # noqa: E402
 from pokemyth_categories import (  # noqa: E402
     CATEGORY_KEYS,
     DAT_SECTION_COUNT,
     DAT_SIGNATURE,
-    DAT_SIGNATURE_LEGACY,
-    DAT_SIGNATURE_V17,
-    DAT_SIGNATURE_V37,
     ITEM_ATTR_DATCATEGORY,
     category_key,
     is_known_dat_category,
@@ -31,7 +29,28 @@ from pokemyth_items import (  # noqa: E402
 HEADER = RME_ROOT / "source" / "thing_category.h"
 REGISTRY = RME_ROOT / "source" / "thing_category.cpp"
 ITEMS_PY = SCRIPT_DIR / "pokemyth_items.py"
+CATEGORIES_PY = SCRIPT_DIR / "pokemyth_categories.py"
 GRAPHICS = RME_ROOT / "source" / "graphics.cpp"
+HIERARCHY_DOC = RME_ROOT / "docs" / "category-hierarchy-v1.md"
+TOOLS_README = SCRIPT_DIR / "README.md"
+
+# Catalogued-but-rejected leftovers. Native loader knows 0x504D2433 only.
+OBSOLETE_SIG_NAMES = (
+    "DatSignatureV37",
+    "DatSignatureV17",
+    "DatSignatureLegacy",
+    "DAT_SIGNATURE_V37",
+    "DAT_SIGNATURE_V17",
+    "DAT_SIGNATURE_LEGACY",
+)
+OBSOLETE_SIG_HEXES = (
+    "0x504D2533",
+    "0x504D1333",
+    "0x504D0333",
+    "0x504D2633",
+)
+# Unprefixed 8-digit forms so 0x504D2533u still matches.
+OBSOLETE_SIG_DIGITS = ("504D2533", "504D1333", "504D0333", "504D2633")
 
 
 def _read(path: Path) -> str:
@@ -81,24 +100,39 @@ def main() -> int:
     graphics = _read(GRAPHICS)
 
     cpp_sig = parse_cpp_signature(header)
+    if DAT_SIGNATURE != 0x504D2433:
+        errors.append(f"Python DAT_SIGNATURE 0x{DAT_SIGNATURE:08X} != 0x504D2433")
     if cpp_sig != DAT_SIGNATURE:
         errors.append(f"C++ DatSignature 0x{cpp_sig:08X} != 0x{DAT_SIGNATURE:08X}")
     if "0x504D2433" not in header:
         errors.append("thing_category.h must name 0x504D2433")
     if re.search(r"\bDatSignature\s*=\s*0x504D2533", header):
         errors.append("DatSignature must be 0x504D2433 only, not 0x504D2533")
-    if "0x504D2633" in header:
-        errors.append("thing_category.h must not keep replaced 38-section 0x504D2633")
     if "corpseMega" in header or "corpseMega" in registry or "CorpseMega" in header:
         errors.append("corpseMega must not be a wire id")
     if "corpseRegional" in header or "corpseRegional" in registry or "CorpseRegional" in header:
         errors.append("corpseRegional must not be a wire id")
-    if "DatSignatureV37" not in header or "0x504D2533" not in header:
-        errors.append("thing_category.h must keep rejected 37-section DatSignatureV37")
-    if "DatSignatureV17" not in header or "0x504D1333" not in header:
-        errors.append("thing_category.h must keep rejected 17-section DatSignatureV17")
-    if hex(DAT_SIGNATURE_LEGACY)[2:].upper() not in header.upper() and "0x504D0333" not in header:
-        errors.append("thing_category.h must keep rejected 8-section DatSignatureLegacy")
+    if "corpsePokeMyth" in header or "CorpsePokeMyth" in header or "corpsePokeMyth" in registry:
+        errors.append("id 10 key is corpseOriginal; corpsePokeMyth must be gone")
+    if "CorpseOriginal" not in header:
+        errors.append("thing_category.h must name ThingCategory::CorpseOriginal")
+
+    categories_py = _read(CATEGORIES_PY)
+    docs = _read(HIERARCHY_DOC)
+    tools_readme = _read(TOOLS_README)
+    contract_files = (header, graphics, categories_py, docs, tools_readme, registry)
+    for name in OBSOLETE_SIG_NAMES:
+        if name in header or name in graphics or name in categories_py:
+            errors.append(f"obsolete signature helper {name} must be removed")
+        if hasattr(categories_mod, name):
+            errors.append(f"pokemyth_categories must not export {name}")
+        if name in docs or name in tools_readme:
+            errors.append(f"docs must not catalogue obsolete helper {name}")
+    for hex_sig, digits in zip(OBSOLETE_SIG_HEXES, OBSOLETE_SIG_DIGITS):
+        needle = hex_sig.lower()
+        digits_l = digits.lower()
+        if any(needle in blob.lower() or digits_l in blob.lower() for blob in contract_files):
+            errors.append(f"obsolete DAT magic {hex_sig} must not be catalogued as readable")
 
     last = parse_cpp_enum_last(header)
     if last != DAT_SECTION_COUNT:
@@ -126,7 +160,7 @@ def main() -> int:
 
     rest = CATEGORY_KEYS[10:]
     expected_rest = (
-        "corpsePokeMyth",
+        "corpseOriginal",
         "pokeball",
         "pokemonIconAlive",
         "pokemonIconFainted",
@@ -156,12 +190,14 @@ def main() -> int:
     if rest != expected_rest:
         errors.append(f"ids 10–35 keys drifted: {rest}")
 
-    if category_key(0) != "item" or category_key(10) != "corpsePokeMyth":
-        errors.append("category_key lookup failed for item / corpsePokeMyth")
+    if category_key(0) != "item" or category_key(10) != "corpseOriginal":
+        errors.append("category_key lookup failed for item / corpseOriginal")
     if category_key(35) != "missilePokeball":
         errors.append("category_key lookup failed for missilePokeball")
     if is_known_dat_category(16) is False or is_known_dat_category(36) is True:
         errors.append("is_known_dat_category bounds failed")
+    if "corpsePokeMyth" in CATEGORY_KEYS:
+        errors.append("CATEGORY_KEYS must use corpseOriginal at id 10")
 
     if f"ITEM_ATTR_DATCATEGORY = {ITEM_ATTR_DATCATEGORY}" not in items_py and "0x2E" not in items_py:
         errors.append("pokemyth_items.py must be aware of ITEM_ATTR_DATCATEGORY 0x2E")
@@ -174,18 +210,13 @@ def main() -> int:
         errors.append("fixture signature mismatch")
     if counts != [0] * DAT_SECTION_COUNT:
         errors.append("empty leaves must serialize as 36 zero U16 counts")
-    if signature in (DAT_SIGNATURE_V37, DAT_SIGNATURE_V17, DAT_SIGNATURE_LEGACY):
-        errors.append("fixture used a rejected signature")
 
-    for name, value in (
-        ("DatSignatureV37", DAT_SIGNATURE_V37),
-        ("DatSignatureV17", DAT_SIGNATURE_V17),
-        ("DatSignatureLegacy", DAT_SIGNATURE_LEGACY),
-    ):
-        if name not in graphics:
-            errors.append(f"graphics.cpp must reject {name} explicitly")
-        if f"0x{value:08X}" not in graphics.upper() and name not in graphics:
-            errors.append(f"graphics.cpp must name rejected signature {name}")
+    if "datSignature != rme_wire::DatSignature" not in graphics:
+        errors.append("graphics.cpp must reject non-0x504D2433 with a single DatSignature check")
+    if graphics.lower().count("if (datsignature") != 1:
+        errors.append("graphics.cpp must keep one DAT signature check, not per-format branches")
+    if "isRejectedDatSignature" in header or "RejectedDatSignatures" in header:
+        errors.append("named reject-list leftovers must not catalogue old DAT magics")
 
     # Synthetic OTB attrs: server 4242 + datCategory 16 (corpseAlolan) must not become 0.
     otb_attrs = struct.pack("<I", 0)
