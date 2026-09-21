@@ -20,6 +20,7 @@
 
 #include "main.h"
 #include "palette_common.h"
+#include <wx/treectrl.h>
 
 enum BrushListType {
 	BRUSHLIST_LARGE_ICONS,
@@ -257,6 +258,9 @@ public:
 	void OnSetPage(wxCommandEvent &WXUNUSED(event));
 	void OnNextPage(wxCommandEvent &WXUNUSED(event));
 	void OnPreviousPage(wxCommandEvent &WXUNUSED(event));
+	void OnCategoryTree(wxTreeEvent &event);
+	void BuildCategoryNodeTree();
+	void ApplyCategoryLeafFilter(int datCategory);
 
 	void EnableNextPage(bool enable = true);
 	void EnablePreviousPage(bool enable = true);
@@ -268,6 +272,9 @@ protected:
 	wxSizer* pageInfoSizer = newd wxFlexGridSizer(7, 1, 1);
 	PaletteType paletteType;
 	wxChoicebook* choicebook = nullptr;
+	wxTreeCtrl* categoryTree = nullptr;
+	Tileset* filterTileset = nullptr;
+	BrushPanel* filterPanel = nullptr;
 	wxButton* nextPageButton = nullptr;
 	wxButton* previousPageButton = nullptr;
 	wxTextCtrl* currentPageCtrl = nullptr;

@@ -482,7 +482,7 @@ bool GraphicManager::loadEditorSprites() {
 	return true;
 }
 
-// Native DAT/SPR asset path (OTFI + 36-section DAT + SPR).
+	// Native DAT/SPR asset path (OTFI + 68-section DAT + SPR).
 // Native 3.33 is always extended (U32 sprite ids) with alpha SPR pixels.
 bool GraphicManager::loadOTFI(const FileName &filename, wxString &error, wxArrayString &warnings) {
 	wxDir dir(filename.GetFullPath());
@@ -513,7 +513,7 @@ bool GraphicManager::loadOTFI(const FileName &filename, wxString &error, wxArray
 }
 
 bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &error, wxArrayString &warnings) {
-	// Native DAT: 36 category sections with independent local ids.
+	// Native DAT: 68 CategoryNode leaves with independent local ids.
 	FileReadHandle file(nstr(datafile.GetFullPath()));
 
 	if (!file.isOk()) {
@@ -543,7 +543,7 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 		return false;
 	}
 
-	// Header: one U16 count per v1.1 leaf, in registry order (36).
+	// Header: one U16 count per K-full leaf, in registry order (68).
 	for (const auto& def : nativeCategories()) {
 		uint16_t sectionMax = 0;
 		if (!file.getU16(sectionMax)) {

@@ -26,6 +26,20 @@
 #include "materials.h"
 #include "monsters.h"
 #include "npcs.h"
+#include "items.h"
+#include "thing_category.h"
+#include "tileset.h"
+
+namespace {
+
+class CategoryTreeItemData : public wxTreeItemData {
+public:
+	explicit CategoryTreeItemData(int datCategory) :
+		datCategory(datCategory) { }
+	int datCategory = -1; // -1 = folder / all leaves
+};
+
+} // namespace
 
 // ============================================================================
 // Brush Palette Panel
@@ -38,6 +52,7 @@ EVT_BUTTON(wxID_FORWARD, BrushPalettePanel::OnNextPage)
 EVT_BUTTON(wxID_BACKWARD, BrushPalettePanel::OnPreviousPage)
 EVT_CHOICEBOOK_PAGE_CHANGING(wxID_ANY, BrushPalettePanel::OnSwitchingPage)
 EVT_CHOICEBOOK_PAGE_CHANGED(wxID_ANY, BrushPalettePanel::OnPageChanged)
+EVT_TREE_SEL_CHANGED(PALETTE_CATEGORY_TREE, BrushPalettePanel::OnCategoryTree)
 END_EVENT_TABLE()
 
 BrushPalettePanel::BrushPalettePanel(wxWindow* parent, const TilesetContainer &tilesets, TilesetCategoryType category, wxWindowID id) :
@@ -46,6 +61,21 @@ BrushPalettePanel::BrushPalettePanel(wxWindow* parent, const TilesetContainer &t
 
 	// Create the tileset panel
 	const auto tsSizer = newd wxStaticBoxSizer(wxVERTICAL, this, "Tileset");
+	if (category == TILESET_RAW || category == TILESET_ITEM) {
+		categoryTree = newd wxTreeCtrl(
+			this,
+			PALETTE_CATEGORY_TREE,
+			wxDefaultPosition,
+			wxSize(180, 160),
+			wxTR_HAS_BUTTONS | wxTR_LINES_AT_ROOT | wxTR_HIDE_ROOT | wxTR_SINGLE
+		);
+		tsSizer->Add(categoryTree, 0, wxEXPAND);
+		filterTileset = newd Tileset(g_brushes, "CategoryNode");
+		filterPanel = newd BrushPanel(this, filterTileset->getCategory(category));
+		filterPanel->Hide();
+		tsSizer->Add(filterPanel, 1, wxEXPAND);
+		BuildCategoryNodeTree();
+	}
 	choicebook = newd wxChoicebook(this, wxID_ANY, wxDefaultPosition, wxSize(180, 250));
 	tsSizer->Add(choicebook, 1, wxEXPAND);
 	sizer->Add(tsSizer, 1, wxEXPAND);
@@ -73,6 +103,109 @@ BrushPalettePanel::~BrushPalettePanel() {
 		currentPageCtrl->Unbind(wxEVT_KILL_FOCUS, &BrushPalettePanel::OnKillFocus, this);
 		currentPageCtrl->Unbind(wxEVT_TEXT_ENTER, &BrushPalettePanel::OnSetPage, this);
 	}
+	if (filterPanel) {
+		filterPanel->Destroy();
+		filterPanel = nullptr;
+	}
+	delete filterTileset;
+	filterTileset = nullptr;
+}
+
+void BrushPalettePanel::BuildCategoryNodeTree() {
+	if (!categoryTree) {
+		return;
+	}
+	categoryTree->DeleteAllItems();
+	const wxTreeItemId root = categoryTree->AddRoot("CategoryNode", -1, -1, newd CategoryTreeItemData(-1));
+	std::map<wxString, wxTreeItemId> folders;
+	folders[wxString()] = root;
+
+	for (const auto &def : nativeCategories()) {
+		const wxString path(wxString::FromUTF8(def.uiPath ? def.uiPath : ""));
+		wxString parentPath;
+		wxString accum;
+		wxArrayString parts;
+		wxString rest = path;
+		while (!rest.empty()) {
+			const int slash = rest.Find('/');
+			if (slash == wxNOT_FOUND) {
+				parts.Add(rest);
+				break;
+			}
+			parts.Add(rest.Mid(0, slash));
+			rest = rest.Mid(slash + 1);
+		}
+		if (parts.empty()) {
+			continue;
+		}
+		for (size_t i = 0; i + 1 < parts.size(); ++i) {
+			if (!accum.empty()) {
+				accum += "/";
+			}
+			accum += parts[i];
+			if (folders.find(accum) == folders.end()) {
+				const wxTreeItemId parent = folders[parentPath];
+				folders[accum] = categoryTree->AppendItem(parent, parts[i], -1, -1, newd CategoryTreeItemData(-1));
+			}
+			parentPath = accum;
+		}
+		const wxTreeItemId parent = folders[parentPath];
+		categoryTree->AppendItem(parent, parts.Last(), -1, -1, newd CategoryTreeItemData(static_cast<int>(def.id)));
+	}
+	categoryTree->Expand(root);
+	static const char* kGroups[] = { "Items", "Outfits", "Pokémon", "Effects", "Missiles" };
+	for (const char* group : kGroups) {
+		const auto it = folders.find(wxString::FromUTF8(group));
+		if (it != folders.end() && it->second.IsOk()) {
+			categoryTree->Expand(it->second);
+		}
+	}
+}
+
+void BrushPalettePanel::ApplyCategoryLeafFilter(int datCategory) {
+	if (!filterPanel || !filterTileset || !choicebook) {
+		return;
+	}
+	TilesetCategory* cat = filterTileset->getCategory(paletteType);
+	cat->brushlist.clear();
+	if (datCategory < 0) {
+		filterPanel->Hide();
+		choicebook->Show();
+		Layout();
+		return;
+	}
+
+	for (int32_t id = 0; id <= g_items.getMaxID(); ++id) {
+		auto type = g_items.getRawItemType(static_cast<uint16_t>(id));
+		if (!type || type->isMetaItem() || !type->raw_brush) {
+			continue;
+		}
+		if (static_cast<int>(type->datCategory) != datCategory) {
+			continue;
+		}
+		if (paletteType == TILESET_ITEM && !isItemFamilyCategory(type->category())) {
+			continue;
+		}
+		cat->brushlist.push_back(type->raw_brush);
+	}
+
+	filterPanel->AssignTileset(cat);
+	filterPanel->InvalidateContents();
+	filterPanel->LoadContents();
+	filterPanel->Show();
+	choicebook->Hide();
+	Layout();
+}
+
+void BrushPalettePanel::OnCategoryTree(wxTreeEvent &event) {
+	if (!categoryTree) {
+		return;
+	}
+	const auto* data = dynamic_cast<CategoryTreeItemData*>(categoryTree->GetItemData(event.GetItem()));
+	const int datCategory = data ? data->datCategory : -1;
+	ApplyCategoryLeafFilter(datCategory);
+	g_gui.ActivatePalette(GetParentPalette());
+	g_gui.SelectBrush();
 }
 
 void BrushPalettePanel::OnSetFocus(wxFocusEvent &event) {
@@ -130,6 +263,9 @@ void BrushPalettePanel::InvalidateContents() {
 		const auto panel = dynamic_cast<BrushPanel*>(choicebook->GetPage(pageIndex));
 		panel->InvalidateContents();
 	}
+	if (filterPanel) {
+		filterPanel->InvalidateContents();
+	}
 	PalettePanel::InvalidateContents();
 }
 
@@ -178,6 +314,9 @@ void BrushPalettePanel::SetListType(BrushListType newListType) {
 		const auto panel = dynamic_cast<BrushPanel*>(choicebook->GetPage(pageIndex));
 		panel->SetListType(newListType);
 	}
+	if (filterPanel) {
+		filterPanel->SetListType(newListType);
+	}
 }
 
 void BrushPalettePanel::SetListType(const wxString &newListType) {
@@ -196,6 +335,11 @@ void BrushPalettePanel::SetListType(const wxString &newListType) {
 }
 
 Brush* BrushPalettePanel::GetSelectedBrush() const {
+	if (filterPanel && filterPanel->IsShown()) {
+		if (Brush* filtered = filterPanel->GetSelectedBrush()) {
+			return filtered;
+		}
+	}
 	if (!choicebook) {
 		return nullptr;
 	}
@@ -215,6 +359,10 @@ Brush* BrushPalettePanel::GetSelectedBrush() const {
 }
 
 void BrushPalettePanel::SelectFirstBrush() {
+	if (filterPanel && filterPanel->IsShown()) {
+		filterPanel->SelectFirstBrush();
+		return;
+	}
 	if (!choicebook) {
 		return;
 	}
@@ -224,6 +372,9 @@ void BrushPalettePanel::SelectFirstBrush() {
 }
 
 bool BrushPalettePanel::SelectBrush(const Brush* whatBrush) {
+	if (filterPanel && filterPanel->IsShown() && filterPanel->SelectBrush(whatBrush)) {
+		return true;
+	}
 	if (!choicebook) {
 		return false;
 	}
