@@ -482,7 +482,7 @@ bool GraphicManager::loadEditorSprites() {
 	return true;
 }
 
-	// Native DAT/SPR asset path (OTFI + 68-section DAT + SPR).
+	// Native DAT/SPR asset path (OTFI + 74-section DAT + SPR).
 // Native 3.33 is always extended (U32 sprite ids) with alpha SPR pixels.
 bool GraphicManager::loadOTFI(const FileName &filename, wxString &error, wxArrayString &warnings) {
 	wxDir dir(filename.GetFullPath());
@@ -513,7 +513,7 @@ bool GraphicManager::loadOTFI(const FileName &filename, wxString &error, wxArray
 }
 
 bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &error, wxArrayString &warnings) {
-	// Native DAT: 68 CategoryNode leaves with independent local ids.
+	// Native DAT: 74 CategoryNode leaves with independent local ids.
 	FileReadHandle file(nstr(datafile.GetFullPath()));
 
 	if (!file.isOk()) {
