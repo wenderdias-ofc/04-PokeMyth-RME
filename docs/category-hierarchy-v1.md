@@ -1,22 +1,22 @@
 # CategoryNode K-full (PokeMyth DAT)
 
-RME wire contract for native 3.33 DAT/OTB. Same leaf ids as ObjectBuilder CategoryNode K-full ([PR #14](https://github.com/wenderdias-ofc/PokeMyth-ObjectBuilder/pull/14) / `docs/DAT_WIRE.md`).
+RME wire contract for native 3.33 DAT/OTB. Same leaf ids as ObjectBuilder CategoryNode K-full (`docs/DAT_WIRE.md` in PokeMyth-ObjectBuilder).
 
-**UI groups are not DAT sections.** Items / Outfits / Pokémon / Effects / Missiles are folders. Only leaves occupy header slots 0–67.
+**UI groups are not DAT sections.** Items / Outfits / Pokemon / Effects / Missiles are folders. Only leaves occupy header slots 0–73.
 
 Map OTBM files store **server item IDs only**. This hierarchy is DAT header + OTB `datCategory` metadata. Existing map items are not rematerialized or moved.
 
 ## Signature
 
-Accepted signature is **`0x504D4433` only**. Any other DAT magic is rejected (including v1.1 `0x504D2433` 36-section and classic 65-section `4133`).
+Accepted signature is **`0x504D4A33` only**. Any other DAT magic is rejected. Convert a previous 68-section `0x504D4433` DAT in ObjectBuilder first.
 
 | Constant (`rme_wire`) | Value | Meaning |
 | --- | --- | --- |
-| `DatSignature` | `0x504D4433` | 68-section DAT (`'PM'` + `0x44` = 68 + `0x33` client 3.33) |
+| `DatSignature` | `0x504D4A33` | 74-section DAT (`'PM'` + `0x4A` = 74 + `0x33` client 3.33) |
 | `SprSignature` | `0x504D5350` | SPR (`'PMSP'`) |
 | `ItemAttrDatCategory` | `0x2E` | OTB attribute for the wire id below |
 
-DAT header: `U32 signature` then **68** little-endian `U16` section maxima, in id order. Count `0` means an empty leaf (no body). RME loads populated leaves the same way as other packed sections.
+DAT header: `U32 signature` then **74** little-endian `U16` section maxima, in id order. Count `0` means an empty leaf (no body). RME loads populated leaves the same way as other packed sections.
 
 ## Wire ids (leaves only)
 
@@ -25,52 +25,88 @@ Id **0** is `item` (Uncategorized). Missing OTB `datCategory` stays here.
 | Id | Key | UI path |
 | ---: | --- | --- |
 | 0 | `item` | Items/Uncategorized |
-| 1 | `heldX` | Items/Held/X |
-| 2 | `heldY` | Items/Held/Y |
-| 3 | `heldZ` | Items/Held/Z |
-| 4 | `corpseBase` | Items/Corpses/Base |
-| 5 | `corpseShiny` | Items/Corpses/Shiny |
-| 6 | `corpseOriginal` | Items/Corpses/Original |
-| 7 | `corpseAlolan` | Items/Corpses/Alolan |
-| 8 | `corpseGalarian` | Items/Corpses/Galarian |
-| 9 | `corpseHisuian` | Items/Corpses/Hisuian |
-| 10 | `corpsePaldean` | Items/Corpses/Paldean |
-| 11 | `corpseMega` | Items/Corpses/Mega |
-| 12–19 | `pokemonIconAlive…` ×8 | Items/Icons/Alive/* |
-| 20–27 | `pokemonIconFainted…` ×8 | Items/Icons/Fainted/* |
-| 28–34 | nature* | Items/World/Nature/* |
-| 35–43 | floor…fence | Items/World/Architecture/* |
-| 44–46 | food / potion / berry | Items/World/Food/* |
-| 47 | `pokeball` | Items/Poké Balls |
-| 48–50 | evolve / shiny / mega stones | Items/Stones/* |
-| 51 | `outfit` | Outfits/Trainers |
-| 52 | `outfitAddon` | Outfits/Trainers/Addon |
-| 53 | `npc` | Outfits/NPC |
-| 54 | `pokemon` | Pokémon/Sprites |
-| 55 | `pokemonAddon` | Pokémon/Addons |
-| 56 | `pokemonAbility` | Pokémon/Ability |
-| 57 | `pokemonFly` | Pokémon/Fly |
-| 58 | `pokemonSurf` | Pokémon/Surf |
-| 59 | `pokemonRide` | Pokémon/Ride |
-| 60 | `pokemonCombat` | Pokémon/Combat |
-| 61 | `visualEffect` | Effects/General |
-| 62 | `effectPokeball` | Effects/Poké Balls |
-| 63 | `effectMove` | Effects/Move |
-| 64 | `effectStatus` | Effects/Status |
-| 65 | `missile` | Missiles/General |
-| 66 | `missileMove` | Missiles/Move |
-| 67 | `missilePokeball` | Missiles/Poké Balls |
+| 1 | `pokeball` | Items/Pokemon/Poke Balls |
+| 2 | `evolveStone` | Items/Pokemon/Evo Items/Evo Stones |
+| 3 | `evolveStoneShiny` | Items/Pokemon/Evo Items/Shiny Stones |
+| 4 | `megaStone` | Items/Pokemon/Evo Items/Mega Stones |
+| 5 | `potion` | Items/Pokemon/Potions |
+| 6 | `heldX` | Items/Pokemon/Held Items/HeldX |
+| 7 | `heldY` | Items/Pokemon/Held Items/HeldY |
+| 8 | `heldZ` | Items/Pokemon/Held Items/HeldZ |
+| 9 | `container` | Items/Pokemon/Containers |
+| 10 | `corpseBase` | Items/Pokemon/Corpses/Base |
+| 11 | `corpseShiny` | Items/Pokemon/Corpses/Shiny |
+| 12 | `corpseOriginal` | Items/Pokemon/Corpses/Original |
+| 13 | `corpseAlolan` | Items/Pokemon/Corpses/Alolan |
+| 14 | `corpseGalarian` | Items/Pokemon/Corpses/Galarian |
+| 15 | `corpseHisuian` | Items/Pokemon/Corpses/Hisuian |
+| 16 | `corpsePaldean` | Items/Pokemon/Corpses/Paldean |
+| 17 | `pokemonIconAlive` | Items/Pokemon/Icons/Alive/Base |
+| 18 | `pokemonIconAliveShiny` | Items/Pokemon/Icons/Alive/Shiny |
+| 19 | `pokemonIconAliveMega` | Items/Pokemon/Icons/Alive/Mega |
+| 20 | `pokemonIconAliveAlolan` | Items/Pokemon/Icons/Alive/Alolan |
+| 21 | `pokemonIconAliveGalarian` | Items/Pokemon/Icons/Alive/Galarian |
+| 22 | `pokemonIconAliveHisuian` | Items/Pokemon/Icons/Alive/Hisuian |
+| 23 | `pokemonIconAlivePaldean` | Items/Pokemon/Icons/Alive/Paldean |
+| 24 | `pokemonIconAliveOriginal` | Items/Pokemon/Icons/Alive/Original |
+| 25 | `pokemonIconFainted` | Items/Pokemon/Icons/Fainted/Base |
+| 26 | `pokemonIconFaintedShiny` | Items/Pokemon/Icons/Fainted/Shiny |
+| 27 | `pokemonIconFaintedMega` | Items/Pokemon/Icons/Fainted/Mega |
+| 28 | `pokemonIconFaintedAlolan` | Items/Pokemon/Icons/Fainted/Alolan |
+| 29 | `pokemonIconFaintedGalarian` | Items/Pokemon/Icons/Fainted/Galarian |
+| 30 | `pokemonIconFaintedHisuian` | Items/Pokemon/Icons/Fainted/Hisuian |
+| 31 | `pokemonIconFaintedPaldean` | Items/Pokemon/Icons/Fainted/Paldean |
+| 32 | `pokemonIconFaintedOriginal` | Items/Pokemon/Icons/Fainted/Original |
+| 33 | `natureVegetation` | Items/World/Nature/Vegetation |
+| 34 | `natureWater` | Items/World/Nature/Water |
+| 35 | `natureTerrain` | Items/World/Nature/Terrain |
+| 36 | `floor` | Items/World/Architecture/Floors |
+| 37 | `wall` | Items/World/Architecture/Walls |
+| 38 | `door` | Items/World/Architecture/Doors |
+| 39 | `window` | Items/World/Architecture/Windows |
+| 40 | `decoration` | Items/World/Decorations |
+| 41 | `food` | Items/World/Food |
+| 42 | `outfit` | Outfits/Trainers |
+| 43 | `npc` | Outfits/NPCs |
+| 44 | `pokemon` | Pokemon/Sprites/Base |
+| 45 | `pokemonShiny` | Pokemon/Sprites/Shiny |
+| 46 | `pokemonMega` | Pokemon/Sprites/Mega |
+| 47 | `pokemonAlolan` | Pokemon/Sprites/Alolan |
+| 48 | `pokemonGalarian` | Pokemon/Sprites/Galarian |
+| 49 | `pokemonHisuian` | Pokemon/Sprites/Hisuian |
+| 50 | `pokemonPaldean` | Pokemon/Sprites/Paldean |
+| 51 | `pokemonOriginal` | Pokemon/Sprites/Original |
+| 52 | `pokemonAddon` | Pokemon/Addons/Base |
+| 53 | `pokemonAddonShiny` | Pokemon/Addons/Shiny |
+| 54 | `pokemonAddonMega` | Pokemon/Addons/Mega |
+| 55 | `pokemonAddonAlolan` | Pokemon/Addons/Alolan |
+| 56 | `pokemonAddonGalarian` | Pokemon/Addons/Galarian |
+| 57 | `pokemonAddonHisuian` | Pokemon/Addons/Hisuian |
+| 58 | `pokemonAddonPaldean` | Pokemon/Addons/Paldean |
+| 59 | `pokemonAddonOriginal` | Pokemon/Addons/Original |
+| 60 | `pokemonFly` | Pokemon/Actions/Movement/Fly |
+| 61 | `pokemonSurf` | Pokemon/Actions/Movement/Surf |
+| 62 | `pokemonRide` | Pokemon/Actions/Movement/Ride |
+| 63 | `pokemonCombat` | Pokemon/Actions/Combat |
+| 64 | `visualEffect` | Effects/Move Effects |
+| 65 | `effectPokeball` | Effects/Poke Ball Effects |
+| 66 | `missile` | Missiles/General |
+| 67 | `missilePokeball` | Missiles/Poke Balls |
+| 68 | `pokemonLoots` | Items/Pokemon/Pokemon Loots |
+| 69 | `economy` | Items/Pokemon/Economy |
+| 70 | `berries` | Items/Pokemon/Berries |
+| 71 | `pokemonItems` | Items/Pokemon/Pokemon Items |
+| 72 | `floorBorders` | Items/World/Floor Borders |
+| 73 | `structures` | Items/World/Structures |
 
-`ThingCategory::Last` / `Invalid` = 68 (not a DAT section).
+`ThingCategory::Last` / `Invalid` = 74 (not a DAT section).
 
-Unknown `datCategory` values **> 67** still warn and default to `item` (0). Ids **1–67** are first-class: load/save does not remap them onto Item.
+Unknown `datCategory` values **> 73** warn and default to `item` (0). Ids **1–73** are first-class: load/save does not remap them onto Item.
 
-## Map / OTB migrate notes
+## Map / OTB notes
 
-- **OTBM maps** do not store DAT category ids. They store **server item ids**. Opening an old map after this wire change does not rewrite tiles.
-- **items.otb** may store `ITEM_ATTR_DATCATEGORY` (`0x2E`). K-full **renumbers** leaves versus hierarchy v1.1 (36-section). Numeric ids 1–35 from v1.1 are **not** the same leaves (except missing attr → `item` 0). Rebuild `items.otb` from ObjectBuilder against the K-full DAT. RME does **not** invent empty OTB rows for unused leaves.
-- Lua `datCategory = "held"` still resolves to `heldX` by name alias. Prefer `heldX` / `heldY` / `heldZ` in new catalogs.
-- DAT `0x504D2433` (36-section) is rejected. Use ObjectBuilder K-full output (`0x504D4433`).
+- **OTBM maps** do not store DAT category ids. They store **server item ids**. Opening an old map does not rewrite tiles.
+- **items.otb** may store `ITEM_ATTR_DATCATEGORY` (`0x2E`). Leaves 68–73 were appended, so ids 0–67 from a 68-section catalog keep their meaning. RME does **not** invent empty OTB rows for unused leaves.
 
 ## Materials
 

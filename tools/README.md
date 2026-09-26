@@ -66,9 +66,9 @@ loading. RAW / tileset palettes still expose every named item.
 
 ## DAT / OTB category hierarchy
 
-Native PokeMyth DAT is **68 leaf sections**, signature **`0x504D4433`** only.
-UI groups are not sections. Ids 0–67 match ObjectBuilder CategoryNode K-full
-(`item` … `missilePokeball`). See [docs/category-hierarchy-v1.md](../docs/category-hierarchy-v1.md).
+Native PokeMyth DAT is **74 leaf sections**, signature **`0x504D4A33`** only.
+UI groups are not sections. Ids 0–73 match ObjectBuilder CategoryNode K-full
+(`item` … `structures`). See [docs/category-hierarchy-v1.md](../docs/category-hierarchy-v1.md).
 
 Generators filter by **server ID** (and optional OTB group). They do not move
 items between DAT categories. `tools/pokemyth_items.py` recognizes OTB

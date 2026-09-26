@@ -19,7 +19,7 @@ ITEM_GROUP_GROUND = 1
 ITEM_GROUP_DEPRECATED = 14
 
 ITEM_ATTR_SERVERID = 0x10
-# OTB ThingCategory wire id (same 0–67 as DAT / CategoryNode K-full).
+# OTB ThingCategory wire id (same 0–73 as DAT / CategoryNode K-full).
 ITEM_ATTR_DATCATEGORY = 0x2E
 
 NODE_START = 0xFE
@@ -122,7 +122,7 @@ def parse_items_otb(path: Path, dat_categories: dict[int, int] | None = None) ->
 
     OTB on-disk format matches RME DiskNodeFileReadHandle ('OTBI' ident).
     When dat_categories is given, also record ITEM_ATTR_DATCATEGORY wire ids
-    (0–67 are CategoryNode K-full leaves; unknown ids are kept as-is).
+    (0–73 are CategoryNode K-full leaves; unknown ids are kept as-is).
     """
     raw = path.read_bytes()
     if len(raw) < 8:

@@ -162,7 +162,7 @@ bool ItemDatabase::handleAttributes(const std::shared_ptr<ItemType> &item, uint8
 			}
 			const CategoryDefinition* catDef = findCategory(category);
 			if (catDef) {
-				// Known wire id (0–67): keep it so item-family leaves are not rematerialized onto Item.
+				// Known wire id (0–73): keep it so item-family leaves are not rematerialized onto Item.
 				item->datCategory = catDef->id;
 			} else {
 				warnings.push_back(wxString::Format("items.otb: Unknown datCategory %u for item %u, defaulting to Item", category, item->id));

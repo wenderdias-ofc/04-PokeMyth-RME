@@ -543,7 +543,7 @@ bool GraphicManager::loadSpriteMetadata(const FileName &datafile, wxString &erro
 		return false;
 	}
 
-	// Header: one U16 count per K-full leaf, in registry order (68).
+	// Header: one U16 count per K-full leaf, in registry order (74).
 	for (const auto& def : nativeCategories()) {
 		uint16_t sectionMax = 0;
 		if (!file.getU16(sectionMax)) {
