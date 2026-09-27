@@ -35,6 +35,7 @@
 #include "monster.h"
 #include "npc.h"
 #include "client_version.h"
+#include "iominimap.h"
 #include "lua/lua_script_manager.h"
 
 #include "../brushes/icon/rme_icon.xpm"
@@ -253,6 +254,9 @@ void Application::OnEventLoopEnter(wxEventLoopBase* loop) {
 	// Open a map.
 	if (m_file_to_open != wxEmptyString) {
 		g_gui.LoadMap(FileName(m_file_to_open));
+		if (!m_minimap_export.IsEmpty()) {
+			ExportMinimap();
+		}
 	} else if (!g_gui.IsWelcomeDialogShown() && g_gui.NewMap()) { // Open a new empty map
 		// You generally don't want to save this map...
 		g_gui.GetCurrentEditor()->clearChanges();
@@ -301,7 +305,29 @@ bool Application::ParseCommandLineMap(wxString &fileName) {
 		fileName = wxString(argv[1]);
 		return true;
 	}
+	if (argc == 4 && wxString(argv[1]) == "--export-minimap") {
+		fileName = wxString(argv[2]);
+		m_minimap_export = wxString(argv[3]);
+		return true;
+	}
 	return false;
+}
+
+void Application::ExportMinimap() {
+	Editor* editor = g_gui.GetCurrentEditor();
+	if (editor) {
+		const wxFileName output(m_minimap_export);
+		IOMinimap io(editor, MinimapExportFormat::Otmm, MinimapExportMode::AllFloors, false);
+		if (io.saveMinimap(nstr(output.GetPath()), nstr(output.GetName()))) {
+			spdlog::info("Minimap exported to {}", nstr(output.GetFullPath()));
+		} else {
+			spdlog::error("Minimap export failed: {}", io.getError());
+		}
+		editor->clearChanges();
+	} else {
+		spdlog::error("Minimap export failed: could not load {}", nstr(m_file_to_open));
+	}
+	g_gui.root->Close(true);
 }
 
 MainFrame::MainFrame(const wxString &title, const wxPoint &pos, const wxSize &size) :

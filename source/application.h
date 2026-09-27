@@ -49,7 +49,9 @@ public:
 private:
 	bool m_startup;
 	wxString m_file_to_open;
+	wxString m_minimap_export;
 	bool ParseCommandLineMap(wxString &fileName);
+	void ExportMinimap();
 
 	virtual void OnFatalException();
 
